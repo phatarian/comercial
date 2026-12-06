@@ -1890,96 +1890,13 @@ section {
 
     "use strict";
 
-    const captureRoot = document.getElementById("capture-root");
     const pageViewport = document.getElementById("page-viewport");
 
     const ratioButtons = document.querySelectorAll(".ratio-button");
     const screenshotButton = document.getElementById("screenshot-button");
 
     /* =================================================
-       01. LOAD HTML2CANVAS WITH CDN FALLBACK
-    ================================================= */
-
-    let html2canvasReady = false;
-    let html2canvasLoading = false;
-
-    function loadScript(url) {
-
-        return new Promise((resolve, reject) => {
-
-            const script = document.createElement("script");
-
-            script.src = url;
-            script.async = true;
-
-            script.onload = () => resolve();
-            script.onerror = () => reject(
-                new Error("Unable to load screenshot library.")
-            );
-
-            document.head.appendChild(script);
-
-        });
-
-    }
-
-    async function loadHtml2Canvas() {
-
-        if (typeof html2canvas === "function") {
-            html2canvasReady = true;
-            return true;
-        }
-
-        if (html2canvasLoading) return false;
-
-        html2canvasLoading = true;
-
-        try {
-
-            try {
-
-                await loadScript(
-                    "https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js"
-                );
-
-            } catch (error) {
-
-                await loadScript(
-                    "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"
-                );
-
-            }
-
-            if (typeof html2canvas !== "function") {
-                throw new Error("Screenshot library is unavailable.");
-            }
-
-            html2canvasReady = true;
-
-            return true;
-
-        } catch (error) {
-
-            console.error("html2canvas loading error:", error);
-
-            return false;
-
-        } finally {
-
-            html2canvasLoading = false;
-
-        }
-
-    }
-
-    /*
-       Start loading immediately without blocking the page.
-    */
-
-    loadHtml2Canvas();
-
-    /* =================================================
-       02. ASPECT RATIO SYSTEM
+       01. ASPECT RATIO SYSTEM
     ================================================= */
 
     let currentRatio = 16 / 9;
@@ -1999,9 +1916,7 @@ section {
             item.classList.toggle("active", item === button);
         });
 
-        requestAnimationFrame(() => {
-            updateActiveSection();
-        });
+        requestAnimationFrame(updateActiveSection);
 
     }
 
@@ -2037,7 +1952,7 @@ section {
     window.addEventListener("resize", updateCanvas);
 
     /* =================================================
-       03. LOCAL IMAGE LOADER
+       02. LOCAL IMAGE LOADER
     ================================================= */
 
     const imageSlots = document.querySelectorAll(".image-slot");
@@ -2108,7 +2023,7 @@ section {
     });
 
     /* =================================================
-       04. IMAGE LOADING HELPER
+       03. WAIT FOR IMAGES AND FONTS
     ================================================= */
 
     async function waitForImages(root) {
@@ -2129,7 +2044,7 @@ section {
 
                 }
 
-                if (image.decode) {
+                if (typeof image.decode === "function") {
 
                     try {
                         await image.decode();
@@ -2144,25 +2059,113 @@ section {
 
     }
 
+    async function waitForFonts() {
+
+        if (!document.fonts || !document.fonts.ready) return;
+
+        try {
+            await document.fonts.ready;
+        } catch (error) {
+            // Continue with available fonts.
+        }
+
+    }
+
+    function waitForPaint() {
+
+        return new Promise(resolve => {
+
+            requestAnimationFrame(() => {
+                requestAnimationFrame(resolve);
+            });
+
+        });
+
+    }
+
     /* =================================================
-       05. SCREENSHOT VISIBLE CANVAS ONLY
+       04. SCREEN CAPTURE SUPPORT
+    ================================================= */
+
+    function isScreenCaptureSupported() {
+
+        return Boolean(
+            navigator.mediaDevices &&
+            typeof navigator.mediaDevices.getDisplayMedia === "function"
+        );
+
+    }
+
+    function waitForVideoReady(video) {
+
+        return new Promise((resolve, reject) => {
+
+            if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+                resolve();
+                return;
+            }
+
+            const timeout = setTimeout(() => {
+                cleanup();
+                reject(new Error("Screen capture video did not become ready."));
+            }, 10000);
+
+            function cleanup() {
+
+                clearTimeout(timeout);
+
+                video.removeEventListener("loadeddata", onReady);
+                video.removeEventListener("error", onError);
+
+            }
+
+            function onReady() {
+                cleanup();
+                resolve();
+            }
+
+            function onError() {
+                cleanup();
+                reject(new Error("Unable to read the captured screen."));
+            }
+
+            video.addEventListener("loadeddata", onReady, { once: true });
+            video.addEventListener("error", onError, { once: true });
+
+        });
+
+    }
+
+    async function waitForVideoFrame(video) {
+
+        if (typeof video.requestVideoFrameCallback === "function") {
+
+            await new Promise(resolve => {
+                video.requestVideoFrameCallback(() => resolve());
+            });
+
+        } else {
+
+            await new Promise(resolve => setTimeout(resolve, 150));
+
+        }
+
+    }
+
+    /* =================================================
+       05. CAPTURE CURRENT TAB AND CROP CANVAS
     ================================================= */
 
     async function captureWindow() {
 
         if (screenshotButton.disabled) return;
 
-        /*
-           Check whether html2canvas has finished loading.
-        */
-
-        if (typeof html2canvas !== "function") {
+        if (!isScreenCaptureSupported()) {
 
             alert(
-                "The screenshot library is loading or Internet access is blocked. Please try again in 2 seconds."
+                "Screen Capture API is not supported in this browser. " +
+                "Please use a compatible desktop browser and HTTPS or localhost."
             );
-
-            loadHtml2Canvas();
 
             return;
 
@@ -2172,10 +2175,9 @@ section {
 
         const originalHTML = screenshotButton.innerHTML;
 
-        const originalScrollTop = pageViewport.scrollTop;
-        const originalScrollLeft = pageViewport.scrollLeft;
-
-        let canvas = null;
+        let stream = null;
+        let video = null;
+        let outputCanvas = null;
 
         screenshotButton.innerHTML = `
             <svg viewBox="0 0 24 24"
@@ -2194,146 +2196,218 @@ section {
         try {
 
             /*
-               Wait for all visible images to finish loading.
+               Wait for page resources before capturing.
+               No DOM cloning or CSS reconstruction is performed.
             */
 
-            await waitForImages(pageViewport);
+            await Promise.all([
+                waitForImages(pageViewport),
+                waitForFonts()
+            ]);
+
+            await waitForPaint();
 
             /*
-               Allow browser layout and paint to settle.
+               Ask the user to select the current browser tab.
+
+               preferCurrentTab is a browser hint.
+               The user still controls the final selection.
             */
 
-            await new Promise(resolve => {
+            stream = await navigator.mediaDevices.getDisplayMedia({
 
-                requestAnimationFrame(() => {
-                    requestAnimationFrame(resolve);
-                });
+                video: {
+                    displaySurface: "browser",
+                    frameRate: {
+                        ideal: 30,
+                        max: 60
+                    }
+                },
+
+                audio: false,
+
+                preferCurrentTab: true,
+                selfBrowserSurface: "include",
+                surfaceSwitching: "exclude"
 
             });
 
+            const videoTrack = stream.getVideoTracks()[0];
+
+            if (!videoTrack || videoTrack.readyState !== "live") {
+                throw new Error("No active screen capture track was selected.");
+            }
+
             /*
-               Read the actual visible canvas dimensions.
+               Stop if the user ends sharing manually.
+            */
 
-               Capture target:
-               #page-viewport
+            videoTrack.addEventListener("ended", () => {
 
-               Excluded:
-               - Outer black bars
-               - Global page controls
-               - Areas outside the canvas
+                if (screenshotButton.disabled) {
+                    screenshotButton.disabled = false;
+                    screenshotButton.innerHTML = originalHTML;
+                }
+
+            }, { once: true });
+
+            /*
+               Create a temporary video element.
+               The stream is never displayed on the page.
+            */
+
+            video = document.createElement("video");
+
+            video.muted = true;
+            video.autoplay = true;
+            video.playsInline = true;
+
+            video.style.position = "fixed";
+            video.style.width = "1px";
+            video.style.height = "1px";
+            video.style.opacity = "0";
+            video.style.pointerEvents = "none";
+
+            video.srcObject = stream;
+
+            document.body.appendChild(video);
+
+            await video.play();
+            await waitForVideoReady(video);
+            await waitForVideoFrame(video);
+
+            /*
+               Ensure the capture is still active.
+            */
+
+            if (
+                videoTrack.readyState !== "live" ||
+                video.videoWidth <= 0 ||
+                video.videoHeight <= 0
+            ) {
+                throw new Error("The selected screen capture is unavailable.");
+            }
+
+            /*
+               Read the actual canvas position in CSS pixels.
+
+               The browser capture is mapped to CSS viewport
+               coordinates using the captured frame dimensions.
+
+               This avoids assumptions about devicePixelRatio.
             */
 
             const rect = pageViewport.getBoundingClientRect();
 
-            const width = Math.round(pageViewport.clientWidth);
-            const height = Math.round(pageViewport.clientHeight);
+            const viewportWidth = window.innerWidth;
+            const viewportHeight = window.innerHeight;
 
-            if (width <= 0 || height <= 0) {
-                throw new Error("Canvas dimensions are invalid.");
+            if (
+                rect.width <= 0 ||
+                rect.height <= 0 ||
+                viewportWidth <= 0 ||
+                viewportHeight <= 0
+            ) {
+                throw new Error("The visible canvas dimensions are invalid.");
             }
 
             /*
-               Temporarily disable transitions and animations.
+               Calculate capture-to-viewport scale.
+
+               A captured browser tab may use a different
+               pixel resolution from CSS viewport dimensions.
             */
 
-            pageViewport.classList.add("capture-mode");
+            const scaleX = video.videoWidth / viewportWidth;
+            const scaleY = video.videoHeight / viewportHeight;
 
             /*
-               Capture at native CSS pixel dimensions.
+               Crop only #page-viewport.
 
-               Scale = 1:
-               No artificial upscaling.
+               Excluded:
+               - Black bars outside the canvas
+               - Global ratio controls
+               - Screenshot button
+               - Browser interface outside the tab
             */
 
-            canvas = await html2canvas(pageViewport, {
+            const sourceX = Math.max(
+                0,
+                Math.round(rect.left * scaleX)
+            );
 
-                backgroundColor: "#090d0f",
+            const sourceY = Math.max(
+                0,
+                Math.round(rect.top * scaleY)
+            );
 
-                width: width,
-                height: height,
+            const sourceWidth = Math.min(
+                Math.round(rect.width * scaleX),
+                video.videoWidth - sourceX
+            );
 
-                windowWidth: window.innerWidth,
-                windowHeight: window.innerHeight,
+            const sourceHeight = Math.min(
+                Math.round(rect.height * scaleY),
+                video.videoHeight - sourceY
+            );
 
-                scrollX: 0,
-                scrollY: 0,
+            if (sourceWidth <= 0 || sourceHeight <= 0) {
+                throw new Error("Unable to calculate the canvas crop region.");
+            }
 
-                x: 0,
-                y: 0,
+            /*
+               Create output canvas at the exact source crop size.
 
-                scale: 1,
+               No artificial scaling is applied.
+            */
 
-                useCORS: true,
-                allowTaint: false,
+            outputCanvas = document.createElement("canvas");
 
-                logging: false,
+            outputCanvas.width = sourceWidth;
+            outputCanvas.height = sourceHeight;
 
-                imageTimeout: 20000,
-
-                foreignObjectRendering: false,
-
-                removeContainer: true,
-
-                onclone: clonedDocument => {
-
-                    const clonedViewport =
-                        clonedDocument.getElementById("page-viewport");
-
-                    if (clonedViewport) {
-
-                        /*
-                           Restore the exact internal scroll position
-                           inside the cloned canvas.
-                        */
-
-                        clonedViewport.scrollTop = originalScrollTop;
-                        clonedViewport.scrollLeft = originalScrollLeft;
-
-                        clonedViewport.classList.add("capture-mode");
-
-                        /*
-                           Keep the cloned viewport at the original
-                           visible dimensions.
-                        */
-
-                        clonedViewport.style.width = width + "px";
-                        clonedViewport.style.height = height + "px";
-
-                        clonedViewport.style.position = "fixed";
-                        clonedViewport.style.top = "0";
-                        clonedViewport.style.left = "0";
-                        clonedViewport.style.transform = "none";
-
-                        clonedViewport.style.overflow = "hidden";
-
-                    }
-
-                    /*
-                       Remove controls from the cloned document.
-                    */
-
-                    const controls =
-                        clonedDocument.getElementById("page-controls");
-
-                    if (controls) {
-                        controls.remove();
-                    }
-
-                }
-
+            const context = outputCanvas.getContext("2d", {
+                alpha: false
             });
 
-            if (!canvas || canvas.width === 0 || canvas.height === 0) {
-                throw new Error("Screenshot canvas is empty.");
+            if (!context) {
+                throw new Error("Unable to initialize PNG export.");
             }
 
             /*
-               Export PNG using Blob.
+               Draw the captured browser frame directly.
+
+               All browser-rendered effects remain in the source:
+               - CSS gradients
+               - Blur and glow
+               - Shadows
+               - Backdrop filters
+               - Fonts
+               - Borders and rounded corners
+               - Actual element positions
+            */
+
+            context.drawImage(
+                video,
+
+                sourceX,
+                sourceY,
+                sourceWidth,
+                sourceHeight,
+
+                0,
+                0,
+                sourceWidth,
+                sourceHeight
+            );
+
+            /*
+               Export PNG.
             */
 
             const blob = await new Promise((resolve, reject) => {
 
-                canvas.toBlob(result => {
+                outputCanvas.toBlob(result => {
 
                     if (result) {
                         resolve(result);
@@ -2344,6 +2418,10 @@ section {
                 }, "image/png");
 
             });
+
+            if (!blob) {
+                throw new Error("Unable to generate PNG image.");
+            }
 
             /*
                Generate filename.
@@ -2388,33 +2466,63 @@ section {
 
             console.error("Screenshot error:", error);
 
-            alert(
-                "Unable to capture the canvas.\n\n" +
-                (error.message || "Please try again.")
-            );
+            if (error.name === "NotAllowedError") {
+
+                alert(
+                    "Screen capture was cancelled or permission was denied."
+                );
+
+            } else if (error.name === "AbortError") {
+
+                alert("Screen capture was cancelled.");
+
+            } else {
+
+                alert(
+                    "Unable to capture the canvas.\n\n" +
+                    (error.message || "Please try again.")
+                );
+
+            }
 
         } finally {
 
             /*
-               Restore original page state.
+               Stop every capture track immediately.
             */
 
-            pageViewport.classList.remove("capture-mode");
+            if (stream) {
 
-            pageViewport.scrollTop = originalScrollTop;
-            pageViewport.scrollLeft = originalScrollLeft;
+                stream.getTracks().forEach(track => {
+                    track.stop();
+                });
+
+            }
+
+            /*
+               Release temporary video element.
+            */
+
+            if (video) {
+
+                video.pause();
+                video.srcObject = null;
+                video.remove();
+
+            }
 
             /*
                Release canvas memory.
             */
 
-            if (canvas) {
-                canvas.width = 0;
-                canvas.height = 0;
+            if (outputCanvas) {
+
+                outputCanvas.width = 0;
+                outputCanvas.height = 0;
+
             }
 
             screenshotButton.disabled = false;
-
             screenshotButton.innerHTML = originalHTML;
 
         }
