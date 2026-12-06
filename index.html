@@ -7,7 +7,6 @@
 <meta name="theme-color" content="#000000">
 <title>Side Panel Browser 2.0 — Phatarian</title>
 
-<!-- Screenshot Library -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
 <style>
@@ -20,12 +19,10 @@
     --surface: #101719;
     --surface-light: #172124;
     --border: rgba(255,255,255,.09);
-
     --text: #edf4f2;
     --muted: #879692;
     --accent: #65e0ce;
     --accent-dim: rgba(101,224,206,.12);
-
     --page-ratio: 1.7777778;
 }
 
@@ -57,7 +54,7 @@ img {
 }
 
 /* =====================================================
-   02. SCREENSHOT ROOT / BLACK CANVAS
+   02. SCREENSHOT ROOT
 ===================================================== */
 
 #capture-root {
@@ -70,15 +67,13 @@ img {
 }
 
 /* =====================================================
-   03. RESPONSIVE PAGE VIEWPORT
+   03. RESPONSIVE PAGE CANVAS
 ===================================================== */
 
 #page-viewport {
     position: absolute;
-
     top: 50%;
     left: 50%;
-
     transform: translate(-50%, -50%);
 
     width: min(100vw, calc(100svh * var(--page-ratio)));
@@ -110,7 +105,7 @@ img {
 
 #page-viewport::before {
     content: "";
-    position: fixed;
+    position: absolute;
     inset: 0;
     pointer-events: none;
     z-index: 20;
@@ -129,7 +124,7 @@ img {
 }
 
 .noise {
-    position: fixed;
+    position: absolute;
     inset: 0;
     pointer-events: none;
     z-index: 30;
@@ -147,7 +142,6 @@ section {
     width: 100%;
     height: 100%;
     min-height: 100%;
-
     overflow: hidden;
 
     scroll-snap-align: start;
@@ -180,7 +174,6 @@ section {
     font-weight: 800;
     letter-spacing: .22em;
     text-transform: uppercase;
-
     margin-bottom: 20px;
 }
 
@@ -263,13 +256,10 @@ section {
 
 .image-frame img {
     display: block;
-
     width: auto;
     height: auto;
-
     max-width: 100%;
     max-height: 68vh;
-
     object-fit: contain;
     border-radius: 6px;
 }
@@ -292,13 +282,10 @@ section {
 
 .sort-mode-image-frame img {
     display: block;
-
     width: 100%;
     height: auto;
-
     max-width: 100%;
     max-height: none;
-
     object-fit: contain;
 }
 
@@ -435,7 +422,6 @@ section {
     font-weight: 800;
     letter-spacing: .15em;
     text-transform: uppercase;
-
     margin-bottom: 27px;
 }
 
@@ -465,7 +451,6 @@ section {
 .hero-description {
     max-width: 430px;
     margin-top: 27px;
-
     color: var(--muted);
     font-size: 15px;
     line-height: 1.8;
@@ -533,8 +518,6 @@ section {
     align-items: center;
     justify-content: center;
 }
-
-/* Remove decorative frame behind images */
 
 .feature-visual::after {
     display: none;
@@ -699,11 +682,7 @@ section {
     width: min(390px, 90%);
     padding: 28px;
 
-    background: linear-gradient(
-        145deg,
-        #172326,
-        #0e1517
-    );
+    background: linear-gradient(145deg, #172326, #0e1517);
 
     border: 1px solid rgba(101,224,206,.2);
     border-radius: 9px;
@@ -896,7 +875,6 @@ section {
 #page-controls {
     position: absolute;
     z-index: 999;
-
     right: 12px;
     bottom: 12px;
 
@@ -918,7 +896,6 @@ section {
 .capture-button {
     height: 25px;
     min-width: 31px;
-
     padding: 0 6px;
 
     display: flex;
@@ -1220,14 +1197,36 @@ section {
         transition-duration: .01ms !important;
     }
 }
+
+/* =====================================================
+   19. SCREENSHOT MODE
+===================================================== */
+
+#page-viewport.capture-mode {
+    scroll-behavior: auto !important;
+}
+
+#page-viewport.capture-mode *,
+#page-viewport.capture-mode *::before,
+#page-viewport.capture-mode *::after {
+    animation: none !important;
+    transition: none !important;
+}
+
+/* =====================================================
+   20. COMPACT WINDOW
+===================================================== */
+
+@media (max-width: 500px) {
+    #page-controls {
+        right: 8px;
+        bottom: 8px;
+    }
+}
 </style>
 </head>
 
 <body>
-
-<!-- =====================================================
-     SCREENSHOT ROOT
-===================================================== -->
 
 <div id="capture-root">
 
@@ -1836,15 +1835,15 @@ section {
 <div id="page-controls">
 
     <button class="ratio-button"
-            data-ratio="0.5"
-            title="1:2">
-        1:2
+            data-ratio="2"
+            title="2:1">
+        2:1
     </button>
 
     <button class="ratio-button"
-            data-ratio="0.75"
-            title="3:4">
-        3:4
+            data-ratio="1.3333333"
+            title="4:3">
+        4:3
     </button>
 
     <button class="ratio-button active"
@@ -1863,8 +1862,8 @@ section {
 
     <button class="capture-button"
             id="screenshot-button"
-            title="Capture visible window"
-            aria-label="Capture visible window">
+            title="Capture visible canvas"
+            aria-label="Capture visible canvas">
 
         <svg viewBox="0 0 24 24"
              fill="none"
@@ -1874,7 +1873,6 @@ section {
              stroke-linejoin="round">
 
             <path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/>
-
             <circle cx="12" cy="13" r="4"/>
 
         </svg>
@@ -1901,53 +1899,35 @@ section {
     const screenshotButton = document.getElementById("screenshot-button");
 
     /* =================================================
-       01. GLOBAL ASPECT RATIO
+       01. ASPECT RATIO SYSTEM
     ================================================= */
+
+    let currentRatio = 16 / 9;
 
     function setPageRatio(ratio, button) {
 
-        const width = window.innerWidth;
-        const height = window.innerHeight;
+        if (!Number.isFinite(ratio) || ratio <= 0) return;
 
-        const availableRatio = width / height;
-
-        let pageWidth;
-        let pageHeight;
-
-        /*
-           Fit the selected ratio inside the window.
-           Preserve the maximum possible display area.
-        */
-
-        if (ratio > availableRatio) {
-
-            pageWidth = width;
-            pageHeight = width / ratio;
-
-        } else {
-
-            pageHeight = height;
-            pageWidth = height * ratio;
-
-        }
-
-        pageViewport.style.width = `${pageWidth}px`;
-        pageViewport.style.height = `${pageHeight}px`;
+        currentRatio = ratio;
 
         document.documentElement.style.setProperty(
             "--page-ratio",
             ratio
         );
 
+        /*
+           CSS handles the actual canvas dimensions.
+           This guarantees that the canvas always fits
+           inside the available window without distortion.
+        */
+
         ratioButtons.forEach(item => {
-
-            item.classList.toggle(
-                "active",
-                item === button
-            );
-
+            item.classList.toggle("active", item === button);
         });
 
+        requestAnimationFrame(() => {
+            updateActiveSection();
+        });
     }
 
     ratioButtons.forEach(button => {
@@ -1956,15 +1936,21 @@ section {
 
             const ratio = Number(button.dataset.ratio);
 
-            if (!Number.isFinite(ratio) || ratio <= 0) return;
-
             setPageRatio(ratio, button);
 
         });
 
     });
 
-    /* Default ratio: 16:9 */
+    function updateCanvas() {
+
+        document.documentElement.style.setProperty(
+            "--page-ratio",
+            currentRatio
+        );
+
+        requestAnimationFrame(updateActiveSection);
+    }
 
     const defaultRatioButton = document.querySelector(
         '.ratio-button[data-ratio="1.7777778"]'
@@ -1972,22 +1958,7 @@ section {
 
     setPageRatio(16 / 9, defaultRatioButton);
 
-    /* Update dimensions when window changes */
-
-    window.addEventListener("resize", () => {
-
-        const activeButton = document.querySelector(
-            ".ratio-button.active"
-        );
-
-        if (!activeButton) return;
-
-        setPageRatio(
-            Number(activeButton.dataset.ratio),
-            activeButton
-        );
-
-    });
+    window.addEventListener("resize", updateCanvas);
 
     /* =================================================
        02. LOCAL IMAGE LOADER
@@ -2024,7 +1995,6 @@ section {
 
                 input.value = "";
                 return;
-
             }
 
             const newUrl = URL.createObjectURL(file);
@@ -2061,7 +2031,43 @@ section {
     });
 
     /* =================================================
-       03. SCREENSHOT ENTIRE VISIBLE WINDOW
+       03. IMAGE LOADING HELPER
+    ================================================= */
+
+    async function waitForImages(root) {
+
+        const images = Array.from(root.querySelectorAll("img"));
+
+        await Promise.all(
+            images.map(async image => {
+
+                if (!image.complete) {
+
+                    await new Promise(resolve => {
+
+                        image.addEventListener("load", resolve, { once: true });
+                        image.addEventListener("error", resolve, { once: true });
+
+                    });
+
+                }
+
+                if (image.decode) {
+
+                    try {
+                        await image.decode();
+                    } catch (error) {
+                        // Continue if an image cannot be decoded.
+                    }
+
+                }
+
+            })
+        );
+    }
+
+    /* =================================================
+       04. SCREENSHOT VISIBLE CANVAS ONLY
     ================================================= */
 
     async function captureWindow() {
@@ -2073,12 +2079,17 @@ section {
             );
 
             return;
-
         }
+
+        if (screenshotButton.disabled) return;
 
         screenshotButton.disabled = true;
 
         const originalHTML = screenshotButton.innerHTML;
+
+        const originalScrollTop = pageViewport.scrollTop;
+
+        const originalScrollLeft = pageViewport.scrollLeft;
 
         screenshotButton.innerHTML = `
             <svg viewBox="0 0 24 24"
@@ -2094,120 +2105,171 @@ section {
             </svg>
         `;
 
+        let canvas = null;
+
         try {
 
             /*
-               Wait for images to finish loading.
+               Wait for image decoding before capturing.
             */
 
-            await Promise.all(
-                Array.from(captureRoot.querySelectorAll("img"))
-                    .map(image => {
-
-                        if (image.complete) {
-                            return Promise.resolve();
-                        }
-
-                        return new Promise(resolve => {
-
-                            image.addEventListener(
-                                "load",
-                                resolve,
-                                { once: true }
-                            );
-
-                            image.addEventListener(
-                                "error",
-                                resolve,
-                                { once: true }
-                            );
-
-                        });
-
-                    })
-            );
+            await waitForImages(pageViewport);
 
             /*
-               Capture the complete visible browser window:
-               - Page content
-               - Current scroll position
-               - Black bars
-               - Background
-               - Navigation
-               - Global controls
+               Allow browser layout and paint to settle.
             */
 
-            const width = window.innerWidth;
-            const height = window.innerHeight;
+            await new Promise(resolve => {
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(resolve);
+                });
+            });
 
-            const scale = 2;
+            /*
+               Read the exact visible canvas bounds.
+               Do NOT use capture-root or window dimensions.
+            */
 
-            const canvas = await html2canvas(captureRoot, {
+            const rect = pageViewport.getBoundingClientRect();
 
-                backgroundColor: "#000000",
+            const width = Math.round(rect.width);
+            const height = Math.round(rect.height);
+
+            if (width <= 0 || height <= 0) {
+                throw new Error("Canvas dimensions are invalid.");
+            }
+
+            /*
+               Capture only #page-viewport.
+
+               The outer black bars and controls are excluded.
+
+               scrollTop remains unchanged so the screenshot
+               represents the section currently displayed.
+            */
+
+            pageViewport.classList.add("capture-mode");
+
+            const scale = Math.min(
+                2,
+                8192 / Math.max(width, height),
+                Math.sqrt(32000000 / (width * height))
+            );
+
+            canvas = await html2canvas(pageViewport, {
+
+                backgroundColor: "#090d0f",
 
                 width: width,
                 height: height,
 
-                windowWidth: width,
-                windowHeight: height,
+                windowWidth: window.innerWidth,
+                windowHeight: window.innerHeight,
 
-                x: 0,
-                y: 0,
+                x: rect.left,
+                y: rect.top,
 
                 scrollX: 0,
                 scrollY: 0,
 
-                scale: scale,
+                scale: Math.max(1, scale),
 
                 useCORS: true,
                 allowTaint: false,
 
                 logging: false,
 
-                imageTimeout: 15000,
+                imageTimeout: 20000,
 
-                foreignObjectRendering: false
+                foreignObjectRendering: false,
+
+                removeContainer: true,
+
+                onclone: clonedDocument => {
+
+                    const clonedViewport =
+                        clonedDocument.getElementById("page-viewport");
+
+                    if (clonedViewport) {
+
+                        /*
+                           Preserve the same scroll position
+                           in the cloned document.
+                        */
+
+                        clonedViewport.scrollTop = originalScrollTop;
+                        clonedViewport.scrollLeft = originalScrollLeft;
+
+                        clonedViewport.classList.add("capture-mode");
+
+                    }
+
+                    /*
+                       Ensure the page controls are not captured.
+                    */
+
+                    const controls =
+                        clonedDocument.getElementById("page-controls");
+
+                    if (controls) {
+                        controls.remove();
+                    }
+
+                }
+
+            });
+
+            if (!canvas || canvas.width === 0 || canvas.height === 0) {
+                throw new Error("Screenshot canvas is empty.");
+            }
+
+            /*
+               Export PNG using Blob instead of dataURL.
+               This is more memory-efficient for large captures.
+            */
+
+            const blob = await new Promise((resolve, reject) => {
+
+                canvas.toBlob(result => {
+
+                    if (result) {
+                        resolve(result);
+                    } else {
+                        reject(new Error("PNG export failed."));
+                    }
+
+                }, "image/png");
 
             });
 
             /*
-               Export PNG.
+               Filename
             */
-
-            const blob = await new Promise(resolve => {
-
-                canvas.toBlob(
-                    resolve,
-                    "image/png"
-                );
-
-            });
-
-            if (!blob) {
-                throw new Error("PNG export failed.");
-            }
-
-            const url = URL.createObjectURL(blob);
-
-            const link = document.createElement("a");
 
             const ratioButton = document.querySelector(
                 ".ratio-button.active"
             );
 
             const ratioName = ratioButton
-                ? ratioButton.textContent
+                ? ratioButton.textContent.trim()
                 : "custom";
 
             const date = new Date()
                 .toISOString()
                 .replace(/[:.]/g, "-");
 
-            link.href = url;
+            const fileName = `Phatarian-${ratioName}-${date}.png`;
 
-            link.download =
-                `Phatarian-${ratioName}-${date}.png`;
+            /*
+               Download
+            */
+
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+
+            link.href = url;
+            link.download = fileName;
 
             document.body.appendChild(link);
 
@@ -2217,17 +2279,32 @@ section {
 
             setTimeout(() => {
                 URL.revokeObjectURL(url);
-            }, 3000);
+            }, 5000);
 
         } catch (error) {
 
             console.error("Screenshot error:", error);
 
             alert(
-                "Unable to capture the window. Please try again."
+                "Unable to capture the canvas.\n\n" +
+                (error.message || "Please try again.")
             );
 
         } finally {
+
+            pageViewport.classList.remove("capture-mode");
+
+            /*
+               Restore original scroll position.
+            */
+
+            pageViewport.scrollTop = originalScrollTop;
+            pageViewport.scrollLeft = originalScrollLeft;
+
+            if (canvas) {
+                canvas.width = 0;
+                canvas.height = 0;
+            }
 
             screenshotButton.disabled = false;
 
@@ -2243,7 +2320,7 @@ section {
     );
 
     /* =================================================
-       04. ACTIVE SECTION NAVIGATION
+       05. ACTIVE SECTION NAVIGATION
     ================================================= */
 
     const sections = document.querySelectorAll(
@@ -2254,43 +2331,54 @@ section {
         ".section-dots a"
     );
 
-    const observer = new IntersectionObserver(
+    function updateActiveSection() {
 
-        entries => {
+        const viewportRect = pageViewport.getBoundingClientRect();
 
-            entries.forEach(entry => {
+        const viewportCenter =
+            viewportRect.top + viewportRect.height / 2;
 
-                if (!entry.isIntersecting) return;
+        let closestSection = null;
+        let closestDistance = Infinity;
 
-                const currentId = entry.target.id;
+        sections.forEach(section => {
 
-                dots.forEach(dot => {
+            const rect = section.getBoundingClientRect();
 
-                    dot.classList.toggle(
-                        "active",
-                        dot.getAttribute("href") === "#" + currentId
-                    );
+            const center = rect.top + rect.height / 2;
 
-                });
+            const distance = Math.abs(center - viewportCenter);
 
-            });
+            if (distance < closestDistance) {
 
-        },
+                closestDistance = distance;
+                closestSection = section;
 
-        {
-            root: pageViewport,
-            threshold: 0.55
-        }
+            }
 
+        });
+
+        if (!closestSection) return;
+
+        dots.forEach(dot => {
+
+            dot.classList.toggle(
+                "active",
+                dot.getAttribute("href") === "#" + closestSection.id
+            );
+
+        });
+
+    }
+
+    pageViewport.addEventListener(
+        "scroll",
+        updateActiveSection,
+        { passive: true }
     );
 
-    sections.forEach(section => {
-        observer.observe(section);
-    });
-
     /*
-       Navigation must scroll inside the page viewport,
-       not the browser window.
+       Navigation scrolls inside the canvas.
     */
 
     dots.forEach(dot => {
@@ -2305,9 +2393,15 @@ section {
 
             event.preventDefault();
 
-            target.scrollIntoView({
-                behavior: "smooth",
-                block: "start"
+            const top =
+                target.offsetTop;
+
+            pageViewport.scrollTo({
+
+                top: top,
+
+                behavior: "smooth"
+
             });
 
         });
@@ -2315,8 +2409,10 @@ section {
     });
 
     /* =================================================
-       05. CLEANUP LOCAL IMAGE URLS
+       06. INITIALIZATION
     ================================================= */
+
+    updateActiveSection();
 
     window.addEventListener("pagehide", () => {
 
