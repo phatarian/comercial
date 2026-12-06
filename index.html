@@ -173,7 +173,7 @@ section {
 }
 
 /* =====================================================
-   04. IMAGE LOADER — AUTO FIT & MATCHED GLOW
+   04. IMAGE DISPLAY
 ===================================================== */
 
 .image-slot {
@@ -185,11 +185,6 @@ section {
     align-items: center;
     justify-content: center;
 }
-
-/*
-   The frame follows the rendered image dimensions.
-   No fixed aspect ratio for Hero and Feature images.
-*/
 
 .image-frame {
     position: relative;
@@ -204,14 +199,14 @@ section {
 
     overflow: hidden;
 
-    border: 1px solid rgba(101,224,206,.22);
+    border: 1px solid rgba(101,224,206,.25);
     border-radius: 7px;
 
     background: rgba(16,23,25,.7);
 
     box-shadow:
-        0 0 12px rgba(101,224,206,.07),
-        0 0 28px rgba(101,224,206,.045),
+        0 0 12px rgba(101,224,206,.09),
+        0 0 28px rgba(101,224,206,.06),
         0 20px 60px rgba(0,0,0,.4);
 
     transition:
@@ -232,39 +227,41 @@ section {
     border-radius: 6px;
 }
 
-.image-slot:hover .image-frame {
-    border-color: rgba(101,224,206,.4);
+/* Always glowing */
+
+.image-slot .image-frame {
+    border-color: rgba(101,224,206,.3);
 
     box-shadow:
-        0 0 15px rgba(101,224,206,.12),
-        0 0 32px rgba(101,224,206,.07),
-        0 25px 65px rgba(0,0,0,.45);
+        0 0 12px rgba(101,224,206,.10),
+        0 0 28px rgba(101,224,206,.07),
+        0 20px 60px rgba(0,0,0,.4);
 }
 
-/* Hero image */
+.image-slot:hover .image-frame {
+    border-color: rgba(101,224,206,.3);
+
+    box-shadow:
+        0 0 12px rgba(101,224,206,.10),
+        0 0 28px rgba(101,224,206,.07),
+        0 20px 60px rgba(0,0,0,.4);
+}
 
 .hero-image {
     max-height: 68vh;
 }
 
-/* Feature images */
-
 .feature-image-frame img {
     max-height: 66vh;
 }
 
-/*
-   Sorting images:
-   Keep equal column widths, but let image height
-   follow the actual uploaded image aspect ratio.
-*/
+/* Sorting images */
 
 .sort-mode-image-frame {
     display: block;
     width: 100%;
     max-width: 100%;
     max-height: none;
-
     border-radius: 6px;
 }
 
@@ -281,7 +278,119 @@ section {
 }
 
 /* =====================================================
-   05. IMAGE UPLOAD BUTTON
+   05. ASPECT RATIO
+===================================================== */
+
+.image-frame.has-ratio {
+    display: flex;
+
+    width: 100%;
+    max-width: 100%;
+    max-height: none;
+
+    aspect-ratio: var(--image-ratio);
+
+    overflow: hidden;
+}
+
+.image-frame.has-ratio img {
+    width: 100%;
+    height: 100%;
+
+    max-width: 100%;
+    max-height: none;
+
+    object-fit: contain;
+    border-radius: 5px;
+}
+
+.sort-mode-image-frame.has-ratio {
+    width: 100%;
+}
+
+/* =====================================================
+   06. IMAGE CONTROL TOOLBAR
+===================================================== */
+
+.image-tools {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 6;
+
+    display: flex;
+    align-items: center;
+    gap: 5px;
+
+    padding: 5px;
+
+    background: rgba(9,13,15,.92);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 5px;
+
+    backdrop-filter: blur(12px);
+}
+
+.image-tool-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 34px;
+    height: 27px;
+
+    padding: 0 8px;
+
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 3px;
+
+    color: rgba(255,255,255,.65);
+
+    font-family: inherit;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .03em;
+
+    cursor: pointer;
+    transition: .2s ease;
+    white-space: nowrap;
+}
+
+.image-tool-button:hover {
+    color: var(--accent);
+    background: rgba(101,224,206,.08);
+}
+
+.image-tool-button.active {
+    color: var(--bg);
+    background: var(--accent);
+}
+
+.image-tool-divider {
+    width: 1px;
+    height: 17px;
+    background: rgba(255,255,255,.15);
+    margin: 0 3px;
+}
+
+.image-tool-button.screenshot {
+    color: var(--accent);
+    padding: 0 10px;
+}
+
+.image-tool-button.screenshot:hover {
+    color: var(--bg);
+    background: var(--accent);
+}
+
+.image-tool-button svg {
+    width: 13px;
+    height: 13px;
+}
+
+/* =====================================================
+   07. IMAGE UPLOAD BUTTON
 ===================================================== */
 
 .image-upload {
@@ -331,7 +440,7 @@ section {
 }
 
 /* =====================================================
-   06. BUTTONS
+   08. BUTTONS
 ===================================================== */
 
 .button {
@@ -377,7 +486,7 @@ section {
 }
 
 /* =====================================================
-   07. HERO
+   09. HERO
 ===================================================== */
 
 #hero {
@@ -484,7 +593,7 @@ section {
 }
 
 /* =====================================================
-   08. FEATURE SECTIONS
+   10. FEATURE SECTIONS
 ===================================================== */
 
 .feature-layout {
@@ -512,13 +621,10 @@ section {
     justify-content: center;
 }
 
+/* Removed decorative frame behind images */
+
 .feature-visual::after {
-    content: "";
-    position: absolute;
-    inset: 10% -5%;
-    border: 1px solid rgba(101,224,206,.09);
-    border-radius: 8px;
-    z-index: -1;
+    display: none;
 }
 
 .feature-list {
@@ -565,7 +671,7 @@ section {
 }
 
 /* =====================================================
-   09. SORTING SYSTEM — THREE COLUMNS
+   11. SORTING SYSTEM — THREE COLUMNS
 ===================================================== */
 
 #sorting {
@@ -663,7 +769,7 @@ section {
 }
 
 /* =====================================================
-   10. PERSISTENT PREFERENCES
+   12. PERSISTENT PREFERENCES
 ===================================================== */
 
 .preference-visual {
@@ -785,7 +891,7 @@ section {
 }
 
 /* =====================================================
-   11. THANK YOU SECTION
+   13. THANK YOU SECTION
 ===================================================== */
 
 #thank-you {
@@ -840,7 +946,7 @@ section {
 }
 
 /* =====================================================
-   12. SECTION DOT NAVIGATION
+   14. SECTION DOT NAVIGATION
 ===================================================== */
 
 .section-dots {
@@ -871,10 +977,11 @@ section {
 }
 
 /* =====================================================
-   13. SCREEN HEIGHT ADJUSTMENTS
+   15. SCREEN HEIGHT ADJUSTMENTS
 ===================================================== */
 
 @media (max-height: 760px) {
+
     section {
         padding-top: 35px;
         padding-bottom: 28px;
@@ -933,7 +1040,12 @@ section {
     }
 }
 
+/* =====================================================
+   16. RESPONSIVE CONTROLS
+===================================================== */
+
 @media (max-width: 1100px) {
+
     body {
         min-width: 0;
     }
@@ -948,11 +1060,27 @@ section {
     }
 }
 
+@media (max-width: 600px) {
+
+    .image-tools {
+        gap: 2px;
+        padding: 3px;
+    }
+
+    .image-tool-button {
+        min-width: 29px;
+        height: 25px;
+        padding: 0 5px;
+        font-size: 8px;
+    }
+}
+
 /* =====================================================
-   14. REDUCED MOTION
+   17. REDUCED MOTION
 ===================================================== */
 
 @media (prefers-reduced-motion: reduce) {
+
     html {
         scroll-behavior: auto;
     }
@@ -1563,7 +1691,7 @@ section {
 </nav>
 
 <!-- =====================================================
-     JAVASCRIPT — LOCAL IMAGE LOADER
+     JAVASCRIPT — IMAGE LOADER
 ===================================================== -->
 
 <script>
@@ -1571,23 +1699,121 @@ section {
     "use strict";
 
     const imageSlots = document.querySelectorAll(".image-slot");
+
+    const ratios = {
+        "1:2": 1 / 2,
+        "3:4": 3 / 4,
+        "16:9": 16 / 9,
+        "1:1": 1
+    };
+
     const slotStates = [];
 
     imageSlots.forEach(slot => {
 
         const image = slot.querySelector("img");
+        const frame = slot.querySelector(".image-frame");
         const input = slot.querySelector('input[type="file"]');
 
-        if (!image || !input) return;
+        if (!image || !frame || !input) return;
 
         const state = {
             slot,
             image,
+            frame,
             input,
-            objectUrl: null
+            objectUrl: null,
+            ratio: null
         };
 
         slotStates.push(state);
+
+        /* ---------------------------------------------
+           CREATE TOOLBAR
+        --------------------------------------------- */
+
+        const toolbar = document.createElement("div");
+        toolbar.className = "image-tools";
+
+        Object.keys(ratios).forEach(ratio => {
+
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.className = "image-tool-button";
+            button.textContent = ratio;
+            button.dataset.ratio = ratio;
+
+            button.addEventListener("click", () => {
+
+                state.ratio = ratio;
+
+                frame.classList.add("has-ratio");
+
+                frame.style.setProperty(
+                    "--image-ratio",
+                    ratios[ratio]
+                );
+
+                toolbar.querySelectorAll("[data-ratio]").forEach(item => {
+
+                    item.classList.toggle(
+                        "active",
+                        item.dataset.ratio === ratio
+                    );
+
+                });
+
+            });
+
+            toolbar.appendChild(button);
+
+        });
+
+        /* Divider */
+
+        const divider = document.createElement("div");
+        divider.className = "image-tool-divider";
+
+        toolbar.appendChild(divider);
+
+        /* Screenshot */
+
+        const screenshotButton = document.createElement("button");
+
+        screenshotButton.type = "button";
+        screenshotButton.className =
+            "image-tool-button screenshot";
+
+        screenshotButton.title = "Export screenshot";
+        screenshotButton.setAttribute("aria-label", "Export screenshot");
+
+        screenshotButton.innerHTML = `
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+
+                <path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/>
+
+                <circle cx="12" cy="13" r="4"/>
+
+            </svg>
+        `;
+
+        screenshotButton.addEventListener("click", () => {
+            exportScreenshot(state);
+        });
+
+        toolbar.appendChild(screenshotButton);
+
+        slot.appendChild(toolbar);
+
+        /* ---------------------------------------------
+           LOCAL IMAGE UPLOAD
+        --------------------------------------------- */
 
         input.addEventListener("change", event => {
 
@@ -1596,9 +1822,12 @@ section {
             if (!file) return;
 
             if (!file.type.startsWith("image/")) {
+
                 alert("Please select a valid image file.");
+
                 input.value = "";
                 return;
+
             }
 
             const newUrl = URL.createObjectURL(file);
@@ -1615,6 +1844,7 @@ section {
                 image.src = newUrl;
 
                 slot.classList.add("is-loaded");
+
             };
 
             preview.onerror = () => {
@@ -1624,6 +1854,7 @@ section {
                 alert("Unable to load this image.");
 
                 input.value = "";
+
             };
 
             preview.src = newUrl;
@@ -1632,18 +1863,181 @@ section {
 
     });
 
-    /*
-     * Release local object URLs when leaving the page.
-     * Reloading restores original HTML image sources.
-     */
+    /* =================================================
+       SCREENSHOT EXPORT
+    ================================================= */
+
+    function exportScreenshot(state) {
+
+        const image = state.image;
+        const ratio = state.ratio;
+
+        if (!image.complete || !image.naturalWidth) {
+
+            alert("Please wait until the image is loaded.");
+
+            return;
+
+        }
+
+        /*
+           Export resolution:
+           Longest edge = 2560 pixels.
+           Resolution is independent of screen size.
+        */
+
+        const aspect = ratio
+            ? ratios[ratio]
+            : image.naturalWidth / image.naturalHeight;
+
+        const maxResolution = 2560;
+
+        let canvasWidth;
+        let canvasHeight;
+
+        if (aspect >= 1) {
+
+            canvasWidth = maxResolution;
+            canvasHeight = Math.round(maxResolution / aspect);
+
+        } else {
+
+            canvasHeight = maxResolution;
+            canvasWidth = Math.round(maxResolution * aspect);
+
+        }
+
+        const canvas = document.createElement("canvas");
+
+        canvas.width = canvasWidth;
+        canvas.height = canvasHeight;
+
+        const ctx = canvas.getContext("2d");
+
+        if (!ctx) {
+
+            alert("Unable to create screenshot.");
+
+            return;
+
+        }
+
+        /* Background */
+
+        ctx.fillStyle = "#101719";
+
+        ctx.fillRect(
+            0,
+            0,
+            canvasWidth,
+            canvasHeight
+        );
+
+        /*
+           Fit original image inside selected ratio.
+           No stretching or distortion.
+        */
+
+        const scale = Math.min(
+            canvasWidth / image.naturalWidth,
+            canvasHeight / image.naturalHeight
+        );
+
+        const drawWidth = image.naturalWidth * scale;
+        const drawHeight = image.naturalHeight * scale;
+
+        const x = (canvasWidth - drawWidth) / 2;
+        const y = (canvasHeight - drawHeight) / 2;
+
+        /* Glow */
+
+        ctx.save();
+
+        ctx.shadowColor = "rgba(101,224,206,0.35)";
+        ctx.shadowBlur = Math.max(12, canvasWidth * 0.012);
+
+        ctx.drawImage(
+            image,
+            x,
+            y,
+            drawWidth,
+            drawHeight
+        );
+
+        ctx.restore();
+
+        /* Main image */
+
+        ctx.drawImage(
+            image,
+            x,
+            y,
+            drawWidth,
+            drawHeight
+        );
+
+        /* Border */
+
+        ctx.strokeStyle = "rgba(101,224,206,0.45)";
+        ctx.lineWidth = Math.max(2, canvasWidth * 0.001);
+
+        ctx.strokeRect(
+            1,
+            1,
+            canvasWidth - 2,
+            canvasHeight - 2
+        );
+
+        /* Export PNG */
+
+        canvas.toBlob(blob => {
+
+            if (!blob) {
+
+                alert("Unable to export screenshot.");
+
+                return;
+
+            }
+
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+
+            link.href = url;
+
+            const originalName = image.alt
+                ? image.alt.toLowerCase().replace(/[^a-z0-9]+/g, "-")
+                : "phatarian-image";
+
+            link.download =
+                `${originalName}-${ratio || "original"}.png`;
+
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+
+            setTimeout(() => {
+                URL.revokeObjectURL(url);
+            }, 1000);
+
+        }, "image/png");
+
+    }
+
+    /* =================================================
+       CLEANUP
+    ================================================= */
 
     window.addEventListener("pagehide", () => {
 
         slotStates.forEach(state => {
 
             if (state.objectUrl) {
+
                 URL.revokeObjectURL(state.objectUrl);
+
                 state.objectUrl = null;
+
             }
 
         });
