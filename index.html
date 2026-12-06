@@ -23,9 +23,6 @@
     --accent: #65e0ce;
     --accent-dim: rgba(101,224,206,.12);
 
-    --header-height: 76px;
-    --content-width: 1440px;
-
     --ease: cubic-bezier(.22,.61,.36,1);
 }
 
@@ -55,8 +52,8 @@ a {
     text-decoration: none;
 }
 
-button {
-    font: inherit;
+img {
+    display: block;
 }
 
 /* =====================================================
@@ -94,102 +91,7 @@ body::before {
 }
 
 /* =====================================================
-   03. HEADER
-===================================================== */
-
-header {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: var(--header-height);
-    z-index: 100;
-
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    padding: 0 5.5%;
-
-    background: rgba(9,13,15,.82);
-    border-bottom: 1px solid var(--border);
-    backdrop-filter: blur(18px);
-}
-
-.brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-
-    font-size: 15px;
-    font-weight: 800;
-    letter-spacing: .18em;
-}
-
-.brand-mark {
-    width: 27px;
-    height: 27px;
-    border: 2px solid var(--accent);
-    border-radius: 7px;
-    position: relative;
-}
-
-.brand-mark::before,
-.brand-mark::after {
-    content: "";
-    position: absolute;
-    background: var(--accent);
-    border-radius: 2px;
-}
-
-.brand-mark::before {
-    width: 11px;
-    height: 2px;
-    top: 7px;
-    left: 6px;
-}
-
-.brand-mark::after {
-    width: 2px;
-    height: 11px;
-    top: 6px;
-    left: 6px;
-}
-
-.nav {
-    display: flex;
-    align-items: center;
-    gap: 30px;
-}
-
-.nav a {
-    color: var(--muted);
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: .04em;
-    transition: color .25s ease;
-}
-
-.nav a:hover,
-.nav a.active {
-    color: var(--accent);
-}
-
-.nav .nav-cta {
-    color: var(--bg);
-    background: var(--accent);
-    padding: 11px 17px;
-    border-radius: 4px;
-    font-weight: 800;
-}
-
-.nav .nav-cta:hover {
-    color: var(--bg);
-    background: #8af0e1;
-}
-
-/* =====================================================
-   04. SECTION FRAMEWORK
+   03. SECTION FRAMEWORK
 ===================================================== */
 
 section {
@@ -198,6 +100,7 @@ section {
     height: 100svh;
     min-height: 0;
     overflow: hidden;
+
     scroll-snap-align: start;
     scroll-snap-stop: always;
 
@@ -205,17 +108,13 @@ section {
     align-items: center;
     justify-content: center;
 
-    padding:
-        calc(var(--header-height) + 30px)
-        5.5%
-        35px;
-
+    padding: 55px 6% 45px;
     z-index: 1;
 }
 
 .section-inner {
     width: 100%;
-    max-width: var(--content-width);
+    max-width: 1440px;
     height: 100%;
     max-height: 850px;
     margin: 0 auto;
@@ -243,15 +142,15 @@ section {
     background: var(--accent);
 }
 
-h1, h2, h3, p {
-    overflow-wrap: break-word;
+.section-title {
+    font-size: clamp(42px, 5vw, 68px);
+    line-height: 1.02;
+    letter-spacing: -.06em;
+    font-weight: 800;
 }
 
-.section-title {
-    font-size: clamp(34px, 4vw, 60px);
-    line-height: 1.05;
-    letter-spacing: -.055em;
-    font-weight: 750;
+.accent {
+    color: var(--accent);
 }
 
 .section-description {
@@ -262,20 +161,63 @@ h1, h2, h3, p {
     margin-top: 22px;
 }
 
-.accent {
-    color: var(--accent);
-}
-
 .section-number {
     position: absolute;
     right: 0;
     top: 0;
 
-    color: rgba(255,255,255,.07);
+    color: rgba(255,255,255,.055);
     font-size: 110px;
     font-weight: 800;
     letter-spacing: -.08em;
     line-height: 1;
+    pointer-events: none;
+}
+
+/* =====================================================
+   04. BUTTONS
+===================================================== */
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    padding: 15px 21px;
+    border-radius: 4px;
+
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+
+    transition:
+        transform .25s ease,
+        background .25s ease,
+        border-color .25s ease;
+}
+
+.button-primary {
+    background: var(--accent);
+    color: var(--bg);
+}
+
+.button-primary:hover {
+    transform: translateY(-3px);
+    background: #8af0e1;
+}
+
+.button-secondary {
+    color: var(--text);
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,.025);
+}
+
+.button-secondary:hover {
+    transform: translateY(-3px);
+    border-color: rgba(101,224,206,.5);
+    color: var(--accent);
 }
 
 /* =====================================================
@@ -283,7 +225,7 @@ h1, h2, h3, p {
 ===================================================== */
 
 #hero {
-    padding-top: var(--header-height);
+    padding: 45px 6%;
 }
 
 .hero-layout {
@@ -316,7 +258,7 @@ h1, h2, h3, p {
     letter-spacing: .15em;
     text-transform: uppercase;
 
-    margin-bottom: 26px;
+    margin-bottom: 27px;
 }
 
 .hero-label span {
@@ -328,9 +270,9 @@ h1, h2, h3, p {
 }
 
 .hero-title {
-    font-size: clamp(48px, 5.3vw, 78px);
-    line-height: .98;
-    letter-spacing: -.065em;
+    font-size: clamp(52px, 5.7vw, 82px);
+    line-height: .96;
+    letter-spacing: -.07em;
     font-weight: 800;
 }
 
@@ -344,7 +286,7 @@ h1, h2, h3, p {
 
 .hero-description {
     max-width: 430px;
-    margin-top: 28px;
+    margin-top: 27px;
 
     color: var(--muted);
     font-size: 15px;
@@ -354,44 +296,8 @@ h1, h2, h3, p {
 .hero-actions {
     display: flex;
     align-items: center;
-    gap: 20px;
-    margin-top: 34px;
-}
-
-.primary-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     gap: 12px;
-
-    padding: 15px 21px;
-    border-radius: 4px;
-
-    background: var(--accent);
-    color: var(--bg);
-
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-
-    transition: transform .25s ease, background .25s ease;
-}
-
-.primary-button:hover {
-    transform: translateY(-3px);
-    background: #8af0e1;
-}
-
-.text-link {
-    color: var(--muted);
-    font-size: 12px;
-    font-weight: 600;
-    transition: color .25s ease;
-}
-
-.text-link:hover {
-    color: var(--accent);
+    margin-top: 34px;
 }
 
 .hero-visual {
@@ -415,7 +321,7 @@ h1, h2, h3, p {
 .hero-image {
     position: relative;
     width: 100%;
-    max-height: 66vh;
+    max-height: 68vh;
     object-fit: contain;
 
     border: 1px solid rgba(255,255,255,.12);
@@ -428,7 +334,7 @@ h1, h2, h3, p {
 
 .hero-bottom {
     position: absolute;
-    bottom: 10px;
+    bottom: 5px;
     left: 0;
     right: 0;
 
@@ -443,7 +349,7 @@ h1, h2, h3, p {
 }
 
 /* =====================================================
-   06. FEATURE LAYOUT
+   06. FEATURE SECTIONS
 ===================================================== */
 
 .feature-layout {
@@ -535,63 +441,115 @@ h1, h2, h3, p {
 }
 
 /* =====================================================
-   07. SORTING CARDS
+   07. SORTING SYSTEM — THREE COLUMNS
 ===================================================== */
 
-.sort-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-top: 27px;
+#sorting {
+    padding-left: 6%;
+    padding-right: 6%;
 }
 
-.sort-card {
-    display: grid;
-    grid-template-columns: 36px 1fr;
-    gap: 13px;
-    align-items: center;
+.sorting-inner {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100%;
+}
 
-    padding: 13px 14px;
+.sorting-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 40px;
+    margin-bottom: 35px;
+}
+
+.sorting-heading .section-description {
+    margin: 0;
+    max-width: 390px;
+}
+
+.sorting-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    width: 100%;
+}
+
+.sort-mode {
+    min-width: 0;
+    padding: 15px;
 
     background: rgba(255,255,255,.025);
     border: 1px solid var(--border);
-    border-radius: 5px;
+    border-radius: 6px;
 
-    transition: border-color .25s ease, background .25s ease;
+    transition:
+        border-color .25s ease,
+        transform .25s ease,
+        background .25s ease;
 }
 
-.sort-card:hover {
+.sort-mode:hover {
+    transform: translateY(-5px);
     border-color: rgba(101,224,206,.35);
-    background: rgba(101,224,206,.04);
+    background: rgba(101,224,206,.035);
 }
 
-.sort-icon {
-    width: 32px;
-    height: 32px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+.sort-mode-image {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
 
-    color: var(--accent);
-    background: var(--accent-dim);
     border-radius: 4px;
+    border: 1px solid rgba(255,255,255,.1);
 
-    font-size: 14px;
+    background: var(--surface);
 }
 
-.sort-card h3 {
-    font-size: 12px;
-    margin-bottom: 4px;
+.sort-mode-content {
+    padding: 20px 5px 5px;
 }
 
-.sort-card p {
+.sort-mode-index {
+    color: var(--accent);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .18em;
+    margin-bottom: 10px;
+}
+
+.sort-mode h3 {
+    font-size: 21px;
+    font-weight: 750;
+    letter-spacing: -.035em;
+    margin-bottom: 10px;
+}
+
+.sort-mode p {
     color: var(--muted);
+    font-size: 12px;
+    line-height: 1.75;
+    min-height: 63px;
+}
+
+.sort-mode-detail {
+    margin-top: 17px;
+    padding-top: 13px;
+    border-top: 1px solid var(--border);
+
+    color: rgba(255,255,255,.55);
     font-size: 10px;
-    line-height: 1.5;
+    line-height: 1.6;
+}
+
+.sort-mode-detail strong {
+    color: var(--accent);
+    font-weight: 700;
 }
 
 /* =====================================================
-   08. PREFERENCES
+   08. PERSISTENT PREFERENCES
 ===================================================== */
 
 .preference-visual {
@@ -713,14 +671,14 @@ h1, h2, h3, p {
 }
 
 /* =====================================================
-   09. CTA
+   09. THANK YOU SECTION
 ===================================================== */
 
-#cta {
+#thank-you {
     text-align: center;
 }
 
-.cta-content {
+.thank-you-content {
     height: 100%;
     display: flex;
     flex-direction: column;
@@ -728,32 +686,32 @@ h1, h2, h3, p {
     justify-content: center;
 }
 
-.cta-content .eyebrow {
+.thank-you-content .eyebrow {
     justify-content: center;
 }
 
-.cta-title {
-    max-width: 850px;
-    font-size: clamp(48px, 6vw, 82px);
+.thank-you-title {
+    max-width: 900px;
+    font-size: clamp(52px, 6.5vw, 88px);
     line-height: .98;
-    letter-spacing: -.065em;
+    letter-spacing: -.07em;
     font-weight: 800;
 }
 
-.cta-description {
-    max-width: 480px;
-    margin-top: 25px;
+.thank-you-description {
+    max-width: 470px;
+    margin-top: 27px;
 
     color: var(--muted);
     font-size: 14px;
     line-height: 1.8;
 }
 
-.cta-content .primary-button {
+.thank-you-content .button {
     margin-top: 35px;
 }
 
-.cta-footer {
+.thank-you-footer {
     position: absolute;
     bottom: 0;
     left: 0;
@@ -772,7 +730,7 @@ h1, h2, h3, p {
 }
 
 /* =====================================================
-   10. SECTION NAVIGATION
+   10. SECTION DOT NAVIGATION
 ===================================================== */
 
 .section-dots {
@@ -803,25 +761,17 @@ h1, h2, h3, p {
 }
 
 /* =====================================================
-   11. RESPONSIVE HEIGHT ADJUSTMENTS
+   11. SCREEN HEIGHT ADJUSTMENTS
 ===================================================== */
 
 @media (max-height: 760px) {
-    :root {
-        --header-height: 64px;
-    }
-
     section {
-        padding-top: calc(var(--header-height) + 18px);
-        padding-bottom: 22px;
-    }
-
-    .section-title {
-        font-size: clamp(30px, 3.5vw, 48px);
+        padding-top: 35px;
+        padding-bottom: 28px;
     }
 
     .hero-title {
-        font-size: clamp(43px, 4.5vw, 65px);
+        font-size: clamp(44px, 4.8vw, 68px);
     }
 
     .hero-description,
@@ -834,26 +784,37 @@ h1, h2, h3, p {
         margin-top: 22px;
     }
 
+    .hero-image {
+        max-height: 61vh;
+    }
+
+    .feature-image {
+        max-height: 59vh;
+    }
+
     .feature-list {
         gap: 10px;
         margin-top: 20px;
     }
 
-    .feature-image {
-        max-height: 61vh;
+    .sorting-heading {
+        margin-bottom: 23px;
     }
 
-    .hero-image {
-        max-height: 62vh;
+    .sort-mode {
+        padding: 11px;
     }
 
-    .sort-list {
-        gap: 7px;
-        margin-top: 18px;
+    .sort-mode-content {
+        padding-top: 13px;
     }
 
-    .sort-card {
-        padding: 10px 12px;
+    .sort-mode h3 {
+        font-size: 18px;
+    }
+
+    .sort-mode p {
+        font-size: 11px;
     }
 
     .preference-visual {
@@ -871,25 +832,13 @@ h1, h2, h3, p {
         min-width: 0;
     }
 
-    header {
-        padding: 0 4%;
-    }
-
-    .nav {
-        gap: 15px;
-    }
-
-    .nav a {
-        font-size: 10px;
-    }
-
     section {
         padding-left: 4%;
         padding-right: 4%;
     }
 
     .section-dots {
-        display: none;
+        right: 12px;
     }
 }
 
@@ -914,25 +863,6 @@ h1, h2, h3, p {
 <body>
 
 <div class="noise"></div>
-
-<!-- =====================================================
-     HEADER
-===================================================== -->
-
-<header>
-    <a href="#hero" class="brand">
-        <span class="brand-mark"></span>
-        PHATARIAN
-    </a>
-
-    <nav class="nav">
-        <a href="#manager">Panel Manager</a>
-        <a href="#tags">Tags</a>
-        <a href="#sorting">Sorting</a>
-        <a href="#preferences">Preferences</a>
-        <a href="#cta" class="nav-cta">Explore Product ↗</a>
-    </nav>
-</header>
 
 <!-- =====================================================
      SECTION 01 — HERO
@@ -966,25 +896,23 @@ h1, h2, h3, p {
             </p>
 
             <div class="hero-actions">
-                <a href="#manager" class="primary-button">
+                <a href="#manager" class="button button-primary">
                     Explore Features <span>↗</span>
                 </a>
 
-                <a href="#preferences" class="text-link">
-                    How it works
+                <a href="#preferences" class="button button-secondary">
+                    How It Works <span>↓</span>
                 </a>
             </div>
 
         </div>
 
         <div class="hero-visual">
-
             <img
                 class="hero-image"
                 src="assets/01-hero-browser.webp"
                 alt="Side Panel Browser 2.0 running inside Blender"
             >
-
         </div>
 
         <div class="hero-bottom">
@@ -1011,11 +939,11 @@ h1, h2, h3, p {
 
         <div class="feature-copy">
 
-            <div class="eyebrow">01 — Panel Manager</div>
+            <div class="eyebrow">01 — Core Feature</div>
 
             <h2 class="section-title">
-                Your panels.
-                <span class="accent">One place.</span>
+                <span class="accent">Panel</span>
+                Manager
             </h2>
 
             <p class="section-description">
@@ -1064,13 +992,11 @@ h1, h2, h3, p {
         </div>
 
         <div class="feature-visual">
-
             <img
                 class="feature-image"
                 src="assets/02-panel-manager.webp"
                 alt="Panel Manager interface"
             >
-
         </div>
 
         <div class="section-number">01</div>
@@ -1093,22 +1019,20 @@ h1, h2, h3, p {
     <div class="section-inner feature-layout reverse">
 
         <div class="feature-visual">
-
             <img
                 class="feature-image"
                 src="assets/03-tag-management.webp"
-                alt="Tag management interface"
+                alt="Tag Management interface"
             >
-
         </div>
 
         <div class="feature-copy">
 
-            <div class="eyebrow">02 — Tag Management</div>
+            <div class="eyebrow">02 — Core Feature</div>
 
             <h2 class="section-title">
-                Organize panels
-                <span class="accent">your way.</span>
+                <span class="accent">Tag</span>
+                Management
             </h2>
 
             <p class="section-description">
@@ -1163,79 +1087,143 @@ h1, h2, h3, p {
 </section>
 
 <!-- =====================================================
-     SECTION 04 — SORTING
+     SECTION 04 — SORTING SYSTEM
 
-     IMAGE NOTE:
-     Capture: Sorting interface showing Name,
-     Current Used and Custom Order modes.
-     Resolution: 1600 × 900 px.
+     MODE 01 IMAGE NOTE:
+     Capture: Panel list sorted alphabetically by name.
+     Resolution: 1200 × 750 px.
+
+     MODE 02 IMAGE NOTE:
+     Capture: Panel list demonstrating Current Used sorting.
+     Resolution: 1200 × 750 px.
+
+     MODE 03 IMAGE NOTE:
+     Capture: Panel list in manually arranged Custom Order.
+     Resolution: 1200 × 750 px.
 ===================================================== -->
 
 <section id="sorting">
 
-    <div class="section-inner feature-layout">
+    <div class="section-inner sorting-inner">
 
-        <div class="feature-copy">
+        <div class="sorting-heading">
 
-            <div class="eyebrow">03 — Sorting System</div>
+            <div>
+                <div class="eyebrow">03 — Core Feature</div>
 
-            <h2 class="section-title">
-                Find panels
-                <span class="accent">faster.</span>
-            </h2>
+                <h2 class="section-title">
+                    <span class="accent">Sorting</span> System
+                </h2>
+            </div>
 
             <p class="section-description">
-                Choose how your panels are arranged.
-                Switch between automatic sorting and your
-                own preferred order.
+                Choose how your managed panels are arranged.
+                Three sorting modes give you control over
+                how you navigate your collection.
             </p>
-
-            <div class="sort-list">
-
-                <div class="sort-card">
-                    <div class="sort-icon">A–Z</div>
-                    <div>
-                        <h3>Name</h3>
-                        <p>
-                            Arrange panels alphabetically
-                            for a predictable list.
-                        </p>
-                    </div>
-                </div>
-
-                <div class="sort-card">
-                    <div class="sort-icon">◷</div>
-                    <div>
-                        <h3>Current Used</h3>
-                        <p>
-                            Prioritize panels based on
-                            their current usage.
-                        </p>
-                    </div>
-                </div>
-
-                <div class="sort-card">
-                    <div class="sort-icon">↕</div>
-                    <div>
-                        <h3>Custom Order</h3>
-                        <p>
-                            Arrange panels manually to match
-                            your personal workflow.
-                        </p>
-                    </div>
-                </div>
-
-            </div>
 
         </div>
 
-        <div class="feature-visual">
+        <div class="sorting-grid">
 
-            <img
-                class="feature-image"
-                src="assets/04-sorting-system.webp"
-                alt="Panel sorting system"
-            >
+            <!-- MODE 01 -->
+
+            <article class="sort-mode">
+
+                <img
+                    class="sort-mode-image"
+                    src="assets/04-sort-name.webp"
+                    alt="Panels sorted by name"
+                >
+
+                <div class="sort-mode-content">
+
+                    <div class="sort-mode-index">
+                        MODE 01
+                    </div>
+
+                    <h3>Name</h3>
+
+                    <p>
+                        Sort panels alphabetically by their
+                        names, from A to Z. Keep the list
+                        consistent and easy to scan.
+                    </p>
+
+                    <div class="sort-mode-detail">
+                        <strong>Best for:</strong>
+                        Structured and predictable panel lists.
+                    </div>
+
+                </div>
+
+            </article>
+
+            <!-- MODE 02 -->
+
+            <article class="sort-mode">
+
+                <img
+                    class="sort-mode-image"
+                    src="assets/05-sort-current-used.webp"
+                    alt="Panels sorted by current usage"
+                >
+
+                <div class="sort-mode-content">
+
+                    <div class="sort-mode-index">
+                        MODE 02
+                    </div>
+
+                    <h3>Current Used</h3>
+
+                    <p>
+                        Prioritize panels according to their
+                        current usage, making frequently
+                        accessed tools easier to reach.
+                    </p>
+
+                    <div class="sort-mode-detail">
+                        <strong>Best for:</strong>
+                        Workflows with frequently changing tools.
+                    </div>
+
+                </div>
+
+            </article>
+
+            <!-- MODE 03 -->
+
+            <article class="sort-mode">
+
+                <img
+                    class="sort-mode-image"
+                    src="assets/06-sort-custom-order.webp"
+                    alt="Panels arranged in custom order"
+                >
+
+                <div class="sort-mode-content">
+
+                    <div class="sort-mode-index">
+                        MODE 03
+                    </div>
+
+                    <h3>Custom Order</h3>
+
+                    <p>
+                        Arrange panels manually in your preferred
+                        sequence. Build a layout that matches
+                        your personal workflow.
+                    </p>
+
+                    <div class="sort-mode-detail">
+                        <strong>Best for:</strong>
+                        Personalized panel organization.
+                    </div>
+
+                </div>
+
+            </article>
 
         </div>
 
@@ -1246,7 +1234,7 @@ h1, h2, h3, p {
 </section>
 
 <!-- =====================================================
-     SECTION 05 — PREFERENCES
+     SECTION 05 — PERSISTENT PREFERENCES
 
      IMAGE NOTE:
      Optional capture: Blender add-on preferences or
@@ -1303,11 +1291,11 @@ h1, h2, h3, p {
 
         <div class="feature-copy">
 
-            <div class="eyebrow">04 — Persistent Preferences</div>
+            <div class="eyebrow">04 — Core Feature</div>
 
             <h2 class="section-title">
-                Set it up once.
-                <span class="accent">Keep your workflow.</span>
+                Persistent
+                <span class="accent">Preferences</span>
             </h2>
 
             <p class="section-description">
@@ -1362,37 +1350,39 @@ h1, h2, h3, p {
 </section>
 
 <!-- =====================================================
-     SECTION 06 — CTA
+     SECTION 06 — THANK YOU
 ===================================================== -->
 
-<section id="cta">
+<section id="thank-you">
 
-    <div class="section-inner cta-content">
+    <div class="section-inner thank-you-content">
 
-        <div class="eyebrow">PHATARIAN — WORKFLOW TOOLS</div>
+        <div class="eyebrow">
+            PHATARIAN — BLENDER WORKFLOW TOOLS
+        </div>
 
-        <h2 class="cta-title">
-            A better way to
-            <span class="accent">work with Blender.</span>
+        <h2 class="thank-you-title">
+            Thank You for
+            <span class="accent">Your Interest.</span>
         </h2>
 
-        <p class="cta-description">
-            Spend less time navigating panels.
-            Keep your workspace organized and focus
-            on creating.
+        <p class="thank-you-description">
+            Thank you for taking the time to explore
+            Side Panel Browser 2.0.
+            We hope it helps make your Blender workflow
+            more organized and efficient.
         </p>
 
-        <!-- Replace this URL with the actual product page. -->
         <a
             href="https://phatarian.gumroad.com/"
             target="_blank"
             rel="noopener noreferrer"
-            class="primary-button"
+            class="button button-primary"
         >
-            Discover Phatarian <span>↗</span>
+            Visit Phatarian <span>↗</span>
         </a>
 
-        <div class="cta-footer">
+        <div class="thank-you-footer">
             <span>© PHATARIAN</span>
             <span>DESIGNED FOR BLENDER ARTISTS</span>
         </div>
@@ -1409,9 +1399,9 @@ h1, h2, h3, p {
     <a href="#hero" class="active" aria-label="Hero"></a>
     <a href="#manager" aria-label="Panel Manager"></a>
     <a href="#tags" aria-label="Tag Management"></a>
-    <a href="#sorting" aria-label="Sorting"></a>
-    <a href="#preferences" aria-label="Preferences"></a>
-    <a href="#cta" aria-label="Explore"></a>
+    <a href="#sorting" aria-label="Sorting System"></a>
+    <a href="#preferences" aria-label="Persistent Preferences"></a>
+    <a href="#thank-you" aria-label="Thank You"></a>
 </nav>
 
 <!-- =====================================================
@@ -1421,7 +1411,6 @@ h1, h2, h3, p {
 <script>
 (() => {
     const sections = document.querySelectorAll("section");
-    const navLinks = document.querySelectorAll(".nav a");
     const dots = document.querySelectorAll(".section-dots a");
 
     const observer = new IntersectionObserver(
@@ -1435,13 +1424,6 @@ h1, h2, h3, p {
                     dot.classList.toggle(
                         "active",
                         dot.getAttribute("href") === "#" + currentId
-                    );
-                });
-
-                navLinks.forEach(link => {
-                    link.classList.toggle(
-                        "active",
-                        link.getAttribute("href") === "#" + currentId
                     );
                 });
             });
