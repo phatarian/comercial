@@ -22,8 +22,6 @@
     --muted: #879692;
     --accent: #65e0ce;
     --accent-dim: rgba(101,224,206,.12);
-
-    --ease: cubic-bezier(.22,.61,.36,1);
 }
 
 * {
@@ -175,7 +173,7 @@ section {
 }
 
 /* =====================================================
-   04. IMAGE LOADER — IMAGE FIT & GLOW
+   04. IMAGE LOADER — AUTO FIT & MATCHED GLOW
 ===================================================== */
 
 .image-slot {
@@ -188,24 +186,33 @@ section {
     justify-content: center;
 }
 
+/*
+   The frame follows the rendered image dimensions.
+   No fixed aspect ratio for Hero and Feature images.
+*/
+
 .image-frame {
     position: relative;
-    width: 100%;
 
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
 
+    width: fit-content;
+    max-width: 100%;
+    max-height: 68vh;
+
     overflow: hidden;
 
-    border: 1px solid rgba(101,224,206,.16);
+    border: 1px solid rgba(101,224,206,.22);
     border-radius: 7px;
 
     background: rgba(16,23,25,.7);
 
     box-shadow:
-        0 20px 60px rgba(0,0,0,.4),
-        0 0 22px rgba(101,224,206,.055);
+        0 0 12px rgba(101,224,206,.07),
+        0 0 28px rgba(101,224,206,.045),
+        0 20px 60px rgba(0,0,0,.4);
 
     transition:
         border-color .3s ease,
@@ -214,23 +221,24 @@ section {
 
 .image-frame img {
     display: block;
-    width: 100%;
+
+    width: auto;
     height: auto;
+
+    max-width: 100%;
     max-height: 68vh;
 
     object-fit: contain;
     border-radius: 6px;
-
-    box-shadow:
-        0 0 18px rgba(101,224,206,.07);
 }
 
 .image-slot:hover .image-frame {
-    border-color: rgba(101,224,206,.3);
+    border-color: rgba(101,224,206,.4);
 
     box-shadow:
-        0 25px 65px rgba(0,0,0,.45),
-        0 0 30px rgba(101,224,206,.09);
+        0 0 15px rgba(101,224,206,.12),
+        0 0 32px rgba(101,224,206,.07),
+        0 25px 65px rgba(0,0,0,.45);
 }
 
 /* Hero image */
@@ -245,24 +253,36 @@ section {
     max-height: 66vh;
 }
 
-/* Sorting images */
+/*
+   Sorting images:
+   Keep equal column widths, but let image height
+   follow the actual uploaded image aspect ratio.
+*/
 
 .sort-mode-image-frame {
-    aspect-ratio: 16 / 10;
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    max-height: none;
+
     border-radius: 6px;
-    box-shadow:
-        0 12px 35px rgba(0,0,0,.3),
-        0 0 15px rgba(101,224,206,.04);
 }
 
 .sort-mode-image-frame img {
+    display: block;
+
     width: 100%;
-    height: 100%;
+    height: auto;
+
+    max-width: 100%;
     max-height: none;
+
     object-fit: contain;
 }
 
-/* Upload button */
+/* =====================================================
+   05. IMAGE UPLOAD BUTTON
+===================================================== */
 
 .image-upload {
     position: absolute;
@@ -306,14 +326,12 @@ section {
     display: none;
 }
 
-/* Hide upload button after successful image selection */
-
 .image-slot.is-loaded .image-upload {
     display: none;
 }
 
 /* =====================================================
-   05. BUTTONS
+   06. BUTTONS
 ===================================================== */
 
 .button {
@@ -359,7 +377,7 @@ section {
 }
 
 /* =====================================================
-   06. HERO
+   07. HERO
 ===================================================== */
 
 #hero {
@@ -466,7 +484,7 @@ section {
 }
 
 /* =====================================================
-   07. FEATURE SECTIONS
+   08. FEATURE SECTIONS
 ===================================================== */
 
 .feature-layout {
@@ -547,7 +565,7 @@ section {
 }
 
 /* =====================================================
-   08. SORTING SYSTEM — THREE COLUMNS
+   09. SORTING SYSTEM — THREE COLUMNS
 ===================================================== */
 
 #sorting {
@@ -580,6 +598,7 @@ section {
     grid-template-columns: repeat(3, 1fr);
     gap: 20px;
     width: 100%;
+    align-items: start;
 }
 
 .sort-mode {
@@ -644,7 +663,7 @@ section {
 }
 
 /* =====================================================
-   09. PERSISTENT PREFERENCES
+   10. PERSISTENT PREFERENCES
 ===================================================== */
 
 .preference-visual {
@@ -766,7 +785,7 @@ section {
 }
 
 /* =====================================================
-   10. THANK YOU SECTION
+   11. THANK YOU SECTION
 ===================================================== */
 
 #thank-you {
@@ -821,7 +840,7 @@ section {
 }
 
 /* =====================================================
-   11. SECTION DOT NAVIGATION
+   12. SECTION DOT NAVIGATION
 ===================================================== */
 
 .section-dots {
@@ -852,7 +871,7 @@ section {
 }
 
 /* =====================================================
-   12. SCREEN HEIGHT ADJUSTMENTS
+   13. SCREEN HEIGHT ADJUSTMENTS
 ===================================================== */
 
 @media (max-height: 760px) {
@@ -930,7 +949,7 @@ section {
 }
 
 /* =====================================================
-   13. REDUCED MOTION
+   14. REDUCED MOTION
 ===================================================== */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1552,7 +1571,6 @@ section {
     "use strict";
 
     const imageSlots = document.querySelectorAll(".image-slot");
-
     const slotStates = [];
 
     imageSlots.forEach(slot => {
@@ -1566,8 +1584,7 @@ section {
             slot,
             image,
             input,
-            objectUrl: null,
-            loaded: false
+            objectUrl: null
         };
 
         slotStates.push(state);
@@ -1589,18 +1606,14 @@ section {
 
             preview.onload = () => {
 
-                // Release previous local image URL.
                 if (state.objectUrl) {
                     URL.revokeObjectURL(state.objectUrl);
                 }
 
                 state.objectUrl = newUrl;
-                state.loaded = true;
 
-                // Display selected local image.
                 image.src = newUrl;
 
-                // Hide upload button.
                 slot.classList.add("is-loaded");
             };
 
@@ -1621,7 +1634,7 @@ section {
 
     /*
      * Release local object URLs when leaving the page.
-     * Reloading the page restores original HTML sources.
+     * Reloading restores original HTML image sources.
      */
 
     window.addEventListener("pagehide", () => {
