@@ -7,8 +7,6 @@
 <meta name="theme-color" content="#000000">
 <title>Side Panel Browser 2.0 — Phatarian</title>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-
 <style>
 /* =====================================================
    01. GLOBAL CONFIGURATION
@@ -1899,7 +1897,89 @@ section {
     const screenshotButton = document.getElementById("screenshot-button");
 
     /* =================================================
-       01. ASPECT RATIO SYSTEM
+       01. LOAD HTML2CANVAS WITH CDN FALLBACK
+    ================================================= */
+
+    let html2canvasReady = false;
+    let html2canvasLoading = false;
+
+    function loadScript(url) {
+
+        return new Promise((resolve, reject) => {
+
+            const script = document.createElement("script");
+
+            script.src = url;
+            script.async = true;
+
+            script.onload = () => resolve();
+            script.onerror = () => reject(
+                new Error("Unable to load screenshot library.")
+            );
+
+            document.head.appendChild(script);
+
+        });
+
+    }
+
+    async function loadHtml2Canvas() {
+
+        if (typeof html2canvas === "function") {
+            html2canvasReady = true;
+            return true;
+        }
+
+        if (html2canvasLoading) return false;
+
+        html2canvasLoading = true;
+
+        try {
+
+            try {
+
+                await loadScript(
+                    "https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js"
+                );
+
+            } catch (error) {
+
+                await loadScript(
+                    "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"
+                );
+
+            }
+
+            if (typeof html2canvas !== "function") {
+                throw new Error("Screenshot library is unavailable.");
+            }
+
+            html2canvasReady = true;
+
+            return true;
+
+        } catch (error) {
+
+            console.error("html2canvas loading error:", error);
+
+            return false;
+
+        } finally {
+
+            html2canvasLoading = false;
+
+        }
+
+    }
+
+    /*
+       Start loading immediately without blocking the page.
+    */
+
+    loadHtml2Canvas();
+
+    /* =================================================
+       02. ASPECT RATIO SYSTEM
     ================================================= */
 
     let currentRatio = 16 / 9;
@@ -1915,12 +1995,6 @@ section {
             ratio
         );
 
-        /*
-           CSS handles the actual canvas dimensions.
-           This guarantees that the canvas always fits
-           inside the available window without distortion.
-        */
-
         ratioButtons.forEach(item => {
             item.classList.toggle("active", item === button);
         });
@@ -1928,6 +2002,7 @@ section {
         requestAnimationFrame(() => {
             updateActiveSection();
         });
+
     }
 
     ratioButtons.forEach(button => {
@@ -1950,6 +2025,7 @@ section {
         );
 
         requestAnimationFrame(updateActiveSection);
+
     }
 
     const defaultRatioButton = document.querySelector(
@@ -1961,7 +2037,7 @@ section {
     window.addEventListener("resize", updateCanvas);
 
     /* =================================================
-       02. LOCAL IMAGE LOADER
+       03. LOCAL IMAGE LOADER
     ================================================= */
 
     const imageSlots = document.querySelectorAll(".image-slot");
@@ -1995,6 +2071,7 @@ section {
 
                 input.value = "";
                 return;
+
             }
 
             const newUrl = URL.createObjectURL(file);
@@ -2031,7 +2108,7 @@ section {
     });
 
     /* =================================================
-       03. IMAGE LOADING HELPER
+       04. IMAGE LOADING HELPER
     ================================================= */
 
     async function waitForImages(root) {
@@ -2064,32 +2141,41 @@ section {
 
             })
         );
+
     }
 
     /* =================================================
-       04. SCREENSHOT VISIBLE CANVAS ONLY
+       05. SCREENSHOT VISIBLE CANVAS ONLY
     ================================================= */
 
     async function captureWindow() {
 
+        if (screenshotButton.disabled) return;
+
+        /*
+           Check whether html2canvas has finished loading.
+        */
+
         if (typeof html2canvas !== "function") {
 
             alert(
-                "Screenshot library could not be loaded. Please check your internet connection."
+                "The screenshot library is loading or Internet access is blocked. Please try again in 2 seconds."
             );
 
-            return;
-        }
+            loadHtml2Canvas();
 
-        if (screenshotButton.disabled) return;
+            return;
+
+        }
 
         screenshotButton.disabled = true;
 
         const originalHTML = screenshotButton.innerHTML;
 
         const originalScrollTop = pageViewport.scrollTop;
-
         const originalScrollLeft = pageViewport.scrollLeft;
+
+        let canvas = null;
 
         screenshotButton.innerHTML = `
             <svg viewBox="0 0 24 24"
@@ -2105,12 +2191,10 @@ section {
             </svg>
         `;
 
-        let canvas = null;
-
         try {
 
             /*
-               Wait for image decoding before capturing.
+               Wait for all visible images to finish loading.
             */
 
             await waitForImages(pageViewport);
@@ -2120,41 +2204,46 @@ section {
             */
 
             await new Promise(resolve => {
+
                 requestAnimationFrame(() => {
                     requestAnimationFrame(resolve);
                 });
+
             });
 
             /*
-               Read the exact visible canvas bounds.
-               Do NOT use capture-root or window dimensions.
+               Read the actual visible canvas dimensions.
+
+               Capture target:
+               #page-viewport
+
+               Excluded:
+               - Outer black bars
+               - Global page controls
+               - Areas outside the canvas
             */
 
             const rect = pageViewport.getBoundingClientRect();
 
-            const width = Math.round(rect.width);
-            const height = Math.round(rect.height);
+            const width = Math.round(pageViewport.clientWidth);
+            const height = Math.round(pageViewport.clientHeight);
 
             if (width <= 0 || height <= 0) {
                 throw new Error("Canvas dimensions are invalid.");
             }
 
             /*
-               Capture only #page-viewport.
-
-               The outer black bars and controls are excluded.
-
-               scrollTop remains unchanged so the screenshot
-               represents the section currently displayed.
+               Temporarily disable transitions and animations.
             */
 
             pageViewport.classList.add("capture-mode");
 
-            const scale = Math.min(
-                2,
-                8192 / Math.max(width, height),
-                Math.sqrt(32000000 / (width * height))
-            );
+            /*
+               Capture at native CSS pixel dimensions.
+
+               Scale = 1:
+               No artificial upscaling.
+            */
 
             canvas = await html2canvas(pageViewport, {
 
@@ -2166,13 +2255,13 @@ section {
                 windowWidth: window.innerWidth,
                 windowHeight: window.innerHeight,
 
-                x: rect.left,
-                y: rect.top,
-
                 scrollX: 0,
                 scrollY: 0,
 
-                scale: Math.max(1, scale),
+                x: 0,
+                y: 0,
+
+                scale: 1,
 
                 useCORS: true,
                 allowTaint: false,
@@ -2193,8 +2282,8 @@ section {
                     if (clonedViewport) {
 
                         /*
-                           Preserve the same scroll position
-                           in the cloned document.
+                           Restore the exact internal scroll position
+                           inside the cloned canvas.
                         */
 
                         clonedViewport.scrollTop = originalScrollTop;
@@ -2202,10 +2291,25 @@ section {
 
                         clonedViewport.classList.add("capture-mode");
 
+                        /*
+                           Keep the cloned viewport at the original
+                           visible dimensions.
+                        */
+
+                        clonedViewport.style.width = width + "px";
+                        clonedViewport.style.height = height + "px";
+
+                        clonedViewport.style.position = "fixed";
+                        clonedViewport.style.top = "0";
+                        clonedViewport.style.left = "0";
+                        clonedViewport.style.transform = "none";
+
+                        clonedViewport.style.overflow = "hidden";
+
                     }
 
                     /*
-                       Ensure the page controls are not captured.
+                       Remove controls from the cloned document.
                     */
 
                     const controls =
@@ -2224,8 +2328,7 @@ section {
             }
 
             /*
-               Export PNG using Blob instead of dataURL.
-               This is more memory-efficient for large captures.
+               Export PNG using Blob.
             */
 
             const blob = await new Promise((resolve, reject) => {
@@ -2243,7 +2346,7 @@ section {
             });
 
             /*
-               Filename
+               Generate filename.
             */
 
             const ratioButton = document.querySelector(
@@ -2261,7 +2364,7 @@ section {
             const fileName = `Phatarian-${ratioName}-${date}.png`;
 
             /*
-               Download
+               Download PNG.
             */
 
             const url = URL.createObjectURL(blob);
@@ -2292,14 +2395,18 @@ section {
 
         } finally {
 
-            pageViewport.classList.remove("capture-mode");
-
             /*
-               Restore original scroll position.
+               Restore original page state.
             */
+
+            pageViewport.classList.remove("capture-mode");
 
             pageViewport.scrollTop = originalScrollTop;
             pageViewport.scrollLeft = originalScrollLeft;
+
+            /*
+               Release canvas memory.
+            */
 
             if (canvas) {
                 canvas.width = 0;
@@ -2320,7 +2427,7 @@ section {
     );
 
     /* =================================================
-       05. ACTIVE SECTION NAVIGATION
+       06. ACTIVE SECTION NAVIGATION
     ================================================= */
 
     const sections = document.querySelectorAll(
@@ -2393,8 +2500,7 @@ section {
 
             event.preventDefault();
 
-            const top =
-                target.offsetTop;
+            const top = target.offsetTop;
 
             pageViewport.scrollTo({
 
@@ -2409,7 +2515,7 @@ section {
     });
 
     /* =================================================
-       06. INITIALIZATION
+       07. INITIALIZATION
     ================================================= */
 
     updateActiveSection();
