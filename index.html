@@ -175,7 +175,155 @@ section {
 }
 
 /* =====================================================
-   04. BUTTONS
+   04. IMAGE LOADER
+===================================================== */
+
+.image-slot {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+}
+
+.image-frame {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 8px;
+
+    background: rgba(16,23,25,.7);
+    box-shadow: 0 30px 80px rgba(0,0,0,.45);
+}
+
+.image-frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 68vh;
+    object-fit: contain;
+}
+
+/* Feature images */
+
+.feature-image-frame img {
+    max-height: 66vh;
+    border-radius: 7px;
+}
+
+.sort-mode-image-frame {
+    aspect-ratio: 16 / 10;
+    border-radius: 4px;
+    box-shadow: none;
+}
+
+.sort-mode-image-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    max-height: none;
+}
+
+/* Upload button */
+
+.image-upload {
+    position: absolute;
+    z-index: 5;
+    bottom: 14px;
+    right: 14px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 11px 14px;
+
+    background: rgba(9,13,15,.92);
+    border: 1px solid rgba(101,224,206,.45);
+    border-radius: 4px;
+
+    color: var(--accent);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .1em;
+
+    cursor: pointer;
+    transition: all .25s ease;
+    backdrop-filter: blur(12px);
+}
+
+.image-upload:hover {
+    background: var(--accent);
+    color: var(--bg);
+    transform: translateY(-2px);
+}
+
+.image-upload svg {
+    width: 13px;
+    height: 13px;
+}
+
+.image-upload input {
+    display: none;
+}
+
+/* Hide upload button after successful image selection */
+
+.image-slot.is-loaded .image-upload {
+    display: none;
+}
+
+/* =====================================================
+   05. RESET PAGE BUTTON
+===================================================== */
+
+.reset-page {
+    position: fixed;
+    z-index: 100;
+    top: 20px;
+    right: 25px;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+
+    padding: 11px 15px;
+
+    background: rgba(9,13,15,.88);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+
+    color: var(--text);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .12em;
+
+    cursor: pointer;
+    backdrop-filter: blur(12px);
+
+    transition: all .25s ease;
+}
+
+.reset-page:hover {
+    color: var(--accent);
+    border-color: rgba(101,224,206,.5);
+    transform: translateY(-2px);
+}
+
+.reset-page svg {
+    width: 13px;
+    height: 13px;
+}
+
+/* =====================================================
+   06. BUTTONS
 ===================================================== */
 
 .button {
@@ -221,7 +369,7 @@ section {
 }
 
 /* =====================================================
-   05. HERO
+   07. HERO
 ===================================================== */
 
 #hero {
@@ -312,7 +460,6 @@ section {
 }
 
 .hero-image {
-    position: relative;
     width: 100%;
     max-height: 68vh;
     object-fit: contain;
@@ -342,7 +489,7 @@ section {
 }
 
 /* =====================================================
-   06. FEATURE SECTIONS
+   08. FEATURE SECTIONS
 ===================================================== */
 
 .feature-layout {
@@ -368,17 +515,6 @@ section {
     display: flex;
     align-items: center;
     justify-content: center;
-}
-
-.feature-image {
-    width: 100%;
-    max-height: 66vh;
-    object-fit: contain;
-
-    border-radius: 7px;
-    border: 1px solid rgba(255,255,255,.12);
-
-    box-shadow: 0 30px 80px rgba(0,0,0,.45);
 }
 
 .feature-visual::after {
@@ -434,7 +570,7 @@ section {
 }
 
 /* =====================================================
-   07. SORTING SYSTEM — THREE COLUMNS
+   09. SORTING SYSTEM — THREE COLUMNS
 ===================================================== */
 
 #sorting {
@@ -489,17 +625,6 @@ section {
     background: rgba(101,224,206,.035);
 }
 
-.sort-mode-image {
-    width: 100%;
-    aspect-ratio: 16 / 10;
-    object-fit: cover;
-
-    border-radius: 4px;
-    border: 1px solid rgba(255,255,255,.1);
-
-    background: var(--surface);
-}
-
 .sort-mode-content {
     padding: 20px 5px 5px;
 }
@@ -542,7 +667,7 @@ section {
 }
 
 /* =====================================================
-   08. PERSISTENT PREFERENCES
+   10. PERSISTENT PREFERENCES
 ===================================================== */
 
 .preference-visual {
@@ -664,7 +789,7 @@ section {
 }
 
 /* =====================================================
-   09. THANK YOU SECTION
+   11. THANK YOU SECTION
 ===================================================== */
 
 #thank-you {
@@ -719,7 +844,7 @@ section {
 }
 
 /* =====================================================
-   10. SECTION DOT NAVIGATION
+   12. SECTION DOT NAVIGATION
 ===================================================== */
 
 .section-dots {
@@ -750,7 +875,7 @@ section {
 }
 
 /* =====================================================
-   11. SCREEN HEIGHT ADJUSTMENTS
+   13. SCREEN HEIGHT ADJUSTMENTS
 ===================================================== */
 
 @media (max-height: 760px) {
@@ -769,15 +894,11 @@ section {
         font-size: 12px;
     }
 
-    .hero-actions {
-        margin-top: 22px;
-    }
-
     .hero-image {
         max-height: 61vh;
     }
 
-    .feature-image {
+    .feature-image-frame img {
         max-height: 59vh;
     }
 
@@ -832,7 +953,7 @@ section {
 }
 
 /* =====================================================
-   12. REDUCED MOTION
+   14. REDUCED MOTION
 ===================================================== */
 
 @media (prefers-reduced-motion: reduce) {
@@ -852,6 +973,17 @@ section {
 <body>
 
 <div class="noise"></div>
+
+<!-- RESET PAGE -->
+
+<button class="reset-page" id="resetPage" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+        <path d="M3 3v5h5"/>
+    </svg>
+    RESET PAGE
+</button>
 
 <!-- =====================================================
      SECTION 01 — HERO
@@ -882,11 +1014,29 @@ section {
         </div>
 
         <div class="hero-visual">
-            <img
-                class="hero-image"
-                src="assets/01-hero-browser.webp"
-                alt="Side Panel Browser 2.0 running inside Blender"
-            >
+
+            <div class="image-slot">
+                <div class="image-frame">
+                    <img
+                        class="hero-image"
+                        src="assets/01-hero-browser.webp"
+                        alt="Side Panel Browser 2.0 running inside Blender"
+                    >
+                </div>
+
+                <label class="image-upload">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 16V4"/>
+                        <path d="m7 9 5-5 5 5"/>
+                        <path d="M20 16.5v3A1.5 1.5 0 0 1 18.5 21h-13A1.5 1.5 0 0 1 4 19.5v-3"/>
+                    </svg>
+                    LOAD FROM PC
+                    <input type="file" accept="image/*">
+                </label>
+            </div>
+
         </div>
 
         <div class="hero-bottom">
@@ -961,11 +1111,28 @@ section {
         </div>
 
         <div class="feature-visual">
-            <img
-                class="feature-image"
-                src="assets/02-panel-manager.webp"
-                alt="Panel Manager interface"
-            >
+
+            <div class="image-slot">
+                <div class="image-frame feature-image-frame">
+                    <img
+                        src="assets/02-panel-manager.webp"
+                        alt="Panel Manager interface"
+                    >
+                </div>
+
+                <label class="image-upload">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 16V4"/>
+                        <path d="m7 9 5-5 5 5"/>
+                        <path d="M20 16.5v3A1.5 1.5 0 0 1 18.5 21h-13A1.5 1.5 0 0 1 4 19.5v-3"/>
+                    </svg>
+                    LOAD FROM PC
+                    <input type="file" accept="image/*">
+                </label>
+            </div>
+
         </div>
 
         <div class="section-number">01</div>
@@ -983,11 +1150,28 @@ section {
     <div class="section-inner feature-layout reverse">
 
         <div class="feature-visual">
-            <img
-                class="feature-image"
-                src="assets/03-tag-management.webp"
-                alt="Tag Management interface"
-            >
+
+            <div class="image-slot">
+                <div class="image-frame feature-image-frame">
+                    <img
+                        src="assets/03-tag-management.webp"
+                        alt="Tag Management interface"
+                    >
+                </div>
+
+                <label class="image-upload">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 16V4"/>
+                        <path d="m7 9 5-5 5 5"/>
+                        <path d="M20 16.5v3A1.5 1.5 0 0 1 18.5 21h-13A1.5 1.5 0 0 1 4 19.5v-3"/>
+                    </svg>
+                    LOAD FROM PC
+                    <input type="file" accept="image/*">
+                </label>
+            </div>
+
         </div>
 
         <div class="feature-copy">
@@ -1082,11 +1266,26 @@ section {
 
             <article class="sort-mode">
 
-                <img
-                    class="sort-mode-image"
-                    src="assets/04-sort-name.webp"
-                    alt="Panels sorted by name"
-                >
+                <div class="image-slot">
+                    <div class="image-frame sort-mode-image-frame">
+                        <img
+                            src="assets/04-sort-name.webp"
+                            alt="Panels sorted by name"
+                        >
+                    </div>
+
+                    <label class="image-upload">
+                        <svg viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2"
+                             stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 16V4"/>
+                            <path d="m7 9 5-5 5 5"/>
+                            <path d="M20 16.5v3A1.5 1.5 0 0 1 18.5 21h-13A1.5 1.5 0 0 1 4 19.5v-3"/>
+                        </svg>
+                        LOAD FROM PC
+                        <input type="file" accept="image/*">
+                    </label>
+                </div>
 
                 <div class="sort-mode-content">
 
@@ -1115,11 +1314,26 @@ section {
 
             <article class="sort-mode">
 
-                <img
-                    class="sort-mode-image"
-                    src="assets/05-sort-current-used.webp"
-                    alt="Panels sorted by current usage"
-                >
+                <div class="image-slot">
+                    <div class="image-frame sort-mode-image-frame">
+                        <img
+                            src="assets/05-sort-current-used.webp"
+                            alt="Panels sorted by current usage"
+                        >
+                    </div>
+
+                    <label class="image-upload">
+                        <svg viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2"
+                             stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 16V4"/>
+                            <path d="m7 9 5-5 5 5"/>
+                            <path d="M20 16.5v3A1.5 1.5 0 0 1 18.5 21h-13A1.5 1.5 0 0 1 4 19.5v-3"/>
+                        </svg>
+                        LOAD FROM PC
+                        <input type="file" accept="image/*">
+                    </label>
+                </div>
 
                 <div class="sort-mode-content">
 
@@ -1148,11 +1362,26 @@ section {
 
             <article class="sort-mode">
 
-                <img
-                    class="sort-mode-image"
-                    src="assets/06-sort-custom-order.webp"
-                    alt="Panels arranged in custom order"
-                >
+                <div class="image-slot">
+                    <div class="image-frame sort-mode-image-frame">
+                        <img
+                            src="assets/06-sort-custom-order.webp"
+                            alt="Panels arranged in custom order"
+                        >
+                    </div>
+
+                    <label class="image-upload">
+                        <svg viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2"
+                             stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 16V4"/>
+                            <path d="m7 9 5-5 5 5"/>
+                            <path d="M20 16.5v3A1.5 1.5 0 0 1 18.5 21h-13A1.5 1.5 0 0 1 4 19.5v-3"/>
+                        </svg>
+                        LOAD FROM PC
+                        <input type="file" accept="image/*">
+                    </label>
+                </div>
 
                 <div class="sort-mode-content">
 
@@ -1343,28 +1572,173 @@ section {
 </nav>
 
 <!-- =====================================================
-     JAVASCRIPT — ACTIVE SECTION NAVIGATION
+     JAVASCRIPT — LOCAL IMAGE LOADER
 ===================================================== -->
 
 <script>
 (() => {
+    "use strict";
+
+    const imageSlots = document.querySelectorAll(".image-slot");
+    const resetButton = document.getElementById("resetPage");
+
+    /*
+     * Store original image sources.
+     * Each slot maintains its own object URL.
+     */
+
+    const slotStates = [];
+
+    imageSlots.forEach(slot => {
+        const image = slot.querySelector("img");
+        const input = slot.querySelector('input[type="file"]');
+
+        if (!image || !input) return;
+
+        const state = {
+            slot,
+            image,
+            input,
+            originalSrc: image.getAttribute("src"),
+            objectUrl: null,
+            loaded: false
+        };
+
+        slotStates.push(state);
+
+        /*
+         * Load image from local computer.
+         */
+
+        input.addEventListener("change", event => {
+            const file = event.target.files?.[0];
+
+            if (!file) return;
+
+            // Validate image MIME type.
+            if (!file.type.startsWith("image/")) {
+                alert("Please select a valid image file.");
+                input.value = "";
+                return;
+            }
+
+            // Create temporary local URL.
+            const newUrl = URL.createObjectURL(file);
+
+            const preview = new Image();
+
+            preview.onload = () => {
+
+                // Release previous local image URL.
+                if (state.objectUrl) {
+                    URL.revokeObjectURL(state.objectUrl);
+                }
+
+                state.objectUrl = newUrl;
+                state.loaded = true;
+
+                // Replace default image.
+                image.src = newUrl;
+
+                // Hide upload button.
+                slot.classList.add("is-loaded");
+
+                // Allow selecting the same file again
+                // after resetting the page.
+            };
+
+            preview.onerror = () => {
+                URL.revokeObjectURL(newUrl);
+                alert("Unable to load this image.");
+                input.value = "";
+            };
+
+            preview.src = newUrl;
+        });
+    });
+
+    /*
+     * RESET PAGE
+     *
+     * Restore original image sources.
+     * Remove local object URLs.
+     * Show all upload buttons again.
+     */
+
+    function resetPage() {
+
+        slotStates.forEach(state => {
+
+            // Release local image memory.
+            if (state.objectUrl) {
+                URL.revokeObjectURL(state.objectUrl);
+                state.objectUrl = null;
+            }
+
+            // Restore original source.
+            state.image.src = state.originalSrc;
+
+            // Restore original slot state.
+            state.loaded = false;
+            state.slot.classList.remove("is-loaded");
+
+            // Clear file input.
+            state.input.value = "";
+        });
+
+        // Return to first section.
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+    }
+
+    resetButton.addEventListener("click", resetPage);
+
+    /*
+     * Release local object URLs when leaving page.
+     */
+
+    window.addEventListener("pagehide", () => {
+        slotStates.forEach(state => {
+            if (state.objectUrl) {
+                URL.revokeObjectURL(state.objectUrl);
+                state.objectUrl = null;
+            }
+        });
+    });
+
+})();
+
+/* =====================================================
+   ACTIVE SECTION NAVIGATION
+===================================================== */
+
+(() => {
+
     const sections = document.querySelectorAll("section");
     const dots = document.querySelectorAll(".section-dots a");
 
     const observer = new IntersectionObserver(
         entries => {
+
             entries.forEach(entry => {
+
                 if (!entry.isIntersecting) return;
 
                 const currentId = entry.target.id;
 
                 dots.forEach(dot => {
+
                     dot.classList.toggle(
                         "active",
                         dot.getAttribute("href") === "#" + currentId
                     );
+
                 });
+
             });
+
         },
         {
             threshold: 0.55
@@ -1372,6 +1746,7 @@ section {
     );
 
     sections.forEach(section => observer.observe(section));
+
 })();
 </script>
 
