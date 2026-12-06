@@ -175,31 +175,41 @@ section {
 }
 
 /* =====================================================
-   04. IMAGE LOADER
+   04. IMAGE LOADER — IMAGE FIT & GLOW
 ===================================================== */
 
 .image-slot {
     position: relative;
     width: 100%;
+    min-width: 0;
+
     display: flex;
     align-items: center;
     justify-content: center;
-    min-width: 0;
 }
 
 .image-frame {
     position: relative;
     width: 100%;
+
     display: flex;
     align-items: center;
     justify-content: center;
 
     overflow: hidden;
-    border: 1px solid rgba(255,255,255,.12);
-    border-radius: 8px;
+
+    border: 1px solid rgba(101,224,206,.16);
+    border-radius: 7px;
 
     background: rgba(16,23,25,.7);
-    box-shadow: 0 30px 80px rgba(0,0,0,.45);
+
+    box-shadow:
+        0 20px 60px rgba(0,0,0,.4),
+        0 0 22px rgba(101,224,206,.055);
+
+    transition:
+        border-color .3s ease,
+        box-shadow .3s ease;
 }
 
 .image-frame img {
@@ -207,27 +217,49 @@ section {
     width: 100%;
     height: auto;
     max-height: 68vh;
+
     object-fit: contain;
+    border-radius: 6px;
+
+    box-shadow:
+        0 0 18px rgba(101,224,206,.07);
+}
+
+.image-slot:hover .image-frame {
+    border-color: rgba(101,224,206,.3);
+
+    box-shadow:
+        0 25px 65px rgba(0,0,0,.45),
+        0 0 30px rgba(101,224,206,.09);
+}
+
+/* Hero image */
+
+.hero-image {
+    max-height: 68vh;
 }
 
 /* Feature images */
 
 .feature-image-frame img {
     max-height: 66vh;
-    border-radius: 7px;
 }
+
+/* Sorting images */
 
 .sort-mode-image-frame {
     aspect-ratio: 16 / 10;
-    border-radius: 4px;
-    box-shadow: none;
+    border-radius: 6px;
+    box-shadow:
+        0 12px 35px rgba(0,0,0,.3),
+        0 0 15px rgba(101,224,206,.04);
 }
 
 .sort-mode-image-frame img {
     width: 100%;
     height: 100%;
-    object-fit: contain;
     max-height: none;
+    object-fit: contain;
 }
 
 /* Upload button */
@@ -281,49 +313,7 @@ section {
 }
 
 /* =====================================================
-   05. RESET PAGE BUTTON
-===================================================== */
-
-.reset-page {
-    position: fixed;
-    z-index: 100;
-    top: 20px;
-    right: 25px;
-
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-
-    padding: 11px 15px;
-
-    background: rgba(9,13,15,.88);
-    border: 1px solid var(--border);
-    border-radius: 4px;
-
-    color: var(--text);
-    font-size: 9px;
-    font-weight: 800;
-    letter-spacing: .12em;
-
-    cursor: pointer;
-    backdrop-filter: blur(12px);
-
-    transition: all .25s ease;
-}
-
-.reset-page:hover {
-    color: var(--accent);
-    border-color: rgba(101,224,206,.5);
-    transform: translateY(-2px);
-}
-
-.reset-page svg {
-    width: 13px;
-    height: 13px;
-}
-
-/* =====================================================
-   06. BUTTONS
+   05. BUTTONS
 ===================================================== */
 
 .button {
@@ -369,7 +359,7 @@ section {
 }
 
 /* =====================================================
-   07. HERO
+   06. HERO
 ===================================================== */
 
 #hero {
@@ -459,19 +449,6 @@ section {
     filter: blur(80px);
 }
 
-.hero-image {
-    width: 100%;
-    max-height: 68vh;
-    object-fit: contain;
-
-    border: 1px solid rgba(255,255,255,.12);
-    border-radius: 8px;
-
-    box-shadow:
-        0 30px 100px rgba(0,0,0,.55),
-        0 0 50px rgba(101,224,206,.05);
-}
-
 .hero-bottom {
     position: absolute;
     bottom: 5px;
@@ -489,7 +466,7 @@ section {
 }
 
 /* =====================================================
-   08. FEATURE SECTIONS
+   07. FEATURE SECTIONS
 ===================================================== */
 
 .feature-layout {
@@ -570,7 +547,7 @@ section {
 }
 
 /* =====================================================
-   09. SORTING SYSTEM — THREE COLUMNS
+   08. SORTING SYSTEM — THREE COLUMNS
 ===================================================== */
 
 #sorting {
@@ -667,7 +644,7 @@ section {
 }
 
 /* =====================================================
-   10. PERSISTENT PREFERENCES
+   09. PERSISTENT PREFERENCES
 ===================================================== */
 
 .preference-visual {
@@ -789,7 +766,7 @@ section {
 }
 
 /* =====================================================
-   11. THANK YOU SECTION
+   10. THANK YOU SECTION
 ===================================================== */
 
 #thank-you {
@@ -844,7 +821,7 @@ section {
 }
 
 /* =====================================================
-   12. SECTION DOT NAVIGATION
+   11. SECTION DOT NAVIGATION
 ===================================================== */
 
 .section-dots {
@@ -875,7 +852,7 @@ section {
 }
 
 /* =====================================================
-   13. SCREEN HEIGHT ADJUSTMENTS
+   12. SCREEN HEIGHT ADJUSTMENTS
 ===================================================== */
 
 @media (max-height: 760px) {
@@ -953,7 +930,7 @@ section {
 }
 
 /* =====================================================
-   14. REDUCED MOTION
+   13. REDUCED MOTION
 ===================================================== */
 
 @media (prefers-reduced-motion: reduce) {
@@ -973,17 +950,6 @@ section {
 <body>
 
 <div class="noise"></div>
-
-<!-- RESET PAGE -->
-
-<button class="reset-page" id="resetPage" type="button">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
-        <path d="M3 3v5h5"/>
-    </svg>
-    RESET PAGE
-</button>
 
 <!-- =====================================================
      SECTION 01 — HERO
@@ -1016,6 +982,7 @@ section {
         <div class="hero-visual">
 
             <div class="image-slot">
+
                 <div class="image-frame">
                     <img
                         class="hero-image"
@@ -1035,6 +1002,7 @@ section {
                     LOAD FROM PC
                     <input type="file" accept="image/*">
                 </label>
+
             </div>
 
         </div>
@@ -1113,6 +1081,7 @@ section {
         <div class="feature-visual">
 
             <div class="image-slot">
+
                 <div class="image-frame feature-image-frame">
                     <img
                         src="assets/02-panel-manager.webp"
@@ -1131,6 +1100,7 @@ section {
                     LOAD FROM PC
                     <input type="file" accept="image/*">
                 </label>
+
             </div>
 
         </div>
@@ -1152,6 +1122,7 @@ section {
         <div class="feature-visual">
 
             <div class="image-slot">
+
                 <div class="image-frame feature-image-frame">
                     <img
                         src="assets/03-tag-management.webp"
@@ -1170,6 +1141,7 @@ section {
                     LOAD FROM PC
                     <input type="file" accept="image/*">
                 </label>
+
             </div>
 
         </div>
@@ -1267,6 +1239,7 @@ section {
             <article class="sort-mode">
 
                 <div class="image-slot">
+
                     <div class="image-frame sort-mode-image-frame">
                         <img
                             src="assets/04-sort-name.webp"
@@ -1285,13 +1258,12 @@ section {
                         LOAD FROM PC
                         <input type="file" accept="image/*">
                     </label>
+
                 </div>
 
                 <div class="sort-mode-content">
 
-                    <div class="sort-mode-index">
-                        MODE 01
-                    </div>
+                    <div class="sort-mode-index">MODE 01</div>
 
                     <h3>Name</h3>
 
@@ -1315,6 +1287,7 @@ section {
             <article class="sort-mode">
 
                 <div class="image-slot">
+
                     <div class="image-frame sort-mode-image-frame">
                         <img
                             src="assets/05-sort-current-used.webp"
@@ -1333,13 +1306,12 @@ section {
                         LOAD FROM PC
                         <input type="file" accept="image/*">
                     </label>
+
                 </div>
 
                 <div class="sort-mode-content">
 
-                    <div class="sort-mode-index">
-                        MODE 02
-                    </div>
+                    <div class="sort-mode-index">MODE 02</div>
 
                     <h3>Current Used</h3>
 
@@ -1363,6 +1335,7 @@ section {
             <article class="sort-mode">
 
                 <div class="image-slot">
+
                     <div class="image-frame sort-mode-image-frame">
                         <img
                             src="assets/06-sort-custom-order.webp"
@@ -1381,13 +1354,12 @@ section {
                         LOAD FROM PC
                         <input type="file" accept="image/*">
                     </label>
+
                 </div>
 
                 <div class="sort-mode-content">
 
-                    <div class="sort-mode-index">
-                        MODE 03
-                    </div>
+                    <div class="sort-mode-index">MODE 03</div>
 
                     <h3>Custom Order</h3>
 
@@ -1580,16 +1552,11 @@ section {
     "use strict";
 
     const imageSlots = document.querySelectorAll(".image-slot");
-    const resetButton = document.getElementById("resetPage");
-
-    /*
-     * Store original image sources.
-     * Each slot maintains its own object URL.
-     */
 
     const slotStates = [];
 
     imageSlots.forEach(slot => {
+
         const image = slot.querySelector("img");
         const input = slot.querySelector('input[type="file"]');
 
@@ -1599,32 +1566,25 @@ section {
             slot,
             image,
             input,
-            originalSrc: image.getAttribute("src"),
             objectUrl: null,
             loaded: false
         };
 
         slotStates.push(state);
 
-        /*
-         * Load image from local computer.
-         */
-
         input.addEventListener("change", event => {
+
             const file = event.target.files?.[0];
 
             if (!file) return;
 
-            // Validate image MIME type.
             if (!file.type.startsWith("image/")) {
                 alert("Please select a valid image file.");
                 input.value = "";
                 return;
             }
 
-            // Create temporary local URL.
             const newUrl = URL.createObjectURL(file);
-
             const preview = new Image();
 
             preview.onload = () => {
@@ -1637,75 +1597,44 @@ section {
                 state.objectUrl = newUrl;
                 state.loaded = true;
 
-                // Replace default image.
+                // Display selected local image.
                 image.src = newUrl;
 
                 // Hide upload button.
                 slot.classList.add("is-loaded");
-
-                // Allow selecting the same file again
-                // after resetting the page.
             };
 
             preview.onerror = () => {
+
                 URL.revokeObjectURL(newUrl);
+
                 alert("Unable to load this image.");
+
                 input.value = "";
             };
 
             preview.src = newUrl;
+
         });
+
     });
 
     /*
-     * RESET PAGE
-     *
-     * Restore original image sources.
-     * Remove local object URLs.
-     * Show all upload buttons again.
-     */
-
-    function resetPage() {
-
-        slotStates.forEach(state => {
-
-            // Release local image memory.
-            if (state.objectUrl) {
-                URL.revokeObjectURL(state.objectUrl);
-                state.objectUrl = null;
-            }
-
-            // Restore original source.
-            state.image.src = state.originalSrc;
-
-            // Restore original slot state.
-            state.loaded = false;
-            state.slot.classList.remove("is-loaded");
-
-            // Clear file input.
-            state.input.value = "";
-        });
-
-        // Return to first section.
-        window.scrollTo({
-            top: 0,
-            behavior: "smooth"
-        });
-    }
-
-    resetButton.addEventListener("click", resetPage);
-
-    /*
-     * Release local object URLs when leaving page.
+     * Release local object URLs when leaving the page.
+     * Reloading the page restores original HTML sources.
      */
 
     window.addEventListener("pagehide", () => {
+
         slotStates.forEach(state => {
+
             if (state.objectUrl) {
                 URL.revokeObjectURL(state.objectUrl);
                 state.objectUrl = null;
             }
+
         });
+
     });
 
 })();
