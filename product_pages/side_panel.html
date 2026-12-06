@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Side Panel Browser 2.0 — Phatarian</title>
+<style>
+:root{--bg:#090d0f;--surface:#101719;--border:rgba(255,255,255,.09);--text:#edf4f2;--muted:#879692;--accent:#65e0ce;--accent-dim:rgba(101,224,206,.12)}
+*{margin:0;padding:0;box-sizing:border-box}html,body{width:100%;height:100%;background:var(--bg);color:var(--text);font-family:Inter,"Segoe UI",Arial,sans-serif}
+body{overflow:hidden}#page{width:100%;height:100%;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;position:relative;background:var(--bg)}#page::-webkit-scrollbar{display:none}
+#page:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:20;background:radial-gradient(circle at 80% 20%,rgba(45,130,119,.1),transparent 35%),radial-gradient(circle at 10% 80%,rgba(39,91,89,.08),transparent 35%)}
+.noise{position:fixed;inset:0;pointer-events:none;z-index:30;opacity:.025;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
+section{position:relative;width:100%;height:100%;min-height:100%;overflow:hidden;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;padding:5.5% 6% 4.5%;z-index:1}
+.inner{width:100%;max-width:1440px;height:100%;max-height:850px;margin:auto;position:relative}
+.eyebrow{display:flex;align-items:center;gap:10px;color:var(--accent);font-size:10px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;margin-bottom:20px}.eyebrow:before{content:"";width:24px;height:1px;background:var(--accent)}
+.title{font-size:clamp(38px,5vw,68px);line-height:1.02;letter-spacing:-.06em;font-weight:800}.accent{color:var(--accent)}
+.desc{color:var(--muted);font-size:14px;line-height:1.8;max-width:470px;margin-top:22px}
+.hero{display:grid;grid-template-columns:.85fr 1.15fr;align-items:center;gap:5%;height:100%}.hero-copy,.copy{position:relative;z-index:2}
+.hero-label{display:inline-flex;align-items:center;gap:9px;color:var(--accent);background:var(--accent-dim);border:1px solid rgba(101,224,206,.2);padding:8px 12px;border-radius:3px;font-size:10px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;margin-bottom:27px}
+.hero-label span{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+.hero-title{font-size:clamp(48px,5.7vw,82px);line-height:.96;letter-spacing:-.07em;font-weight:800}.hero-title span{display:block}
+.hero-desc{max-width:430px;margin-top:27px;color:var(--muted);font-size:15px;line-height:1.8}
+.hero-bottom{position:absolute;bottom:5px;left:0;right:0;display:flex;justify-content:space-between;color:rgba(255,255,255,.35);font-size:9px;letter-spacing:.16em;text-transform:uppercase}
+.layout{display:grid;grid-template-columns:.82fr 1.18fr;align-items:center;gap:6%;height:100%}.layout.reverse{grid-template-columns:1.18fr .82fr}
+.visual{width:100%;display:flex;align-items:center;justify-content:center;min-width:0}
+.image-slot{position:relative;width:100%;display:flex;align-items:center;justify-content:center;min-width:0}
+.image-frame{position:relative;display:flex;align-items:center;justify-content:center;width:fit-content;max-width:100%;max-height:68vh;overflow:hidden;border:1px solid rgba(101,224,206,.3);border-radius:7px;background:rgba(16,23,25,.7);box-shadow:0 0 12px rgba(101,224,206,.1),0 0 28px rgba(101,224,206,.07),0 20px 60px rgba(0,0,0,.4)}
+.image-frame img{display:block;width:auto;height:auto;max-width:100%;max-height:68vh;object-fit:contain;border-radius:6px}
+.slot-placeholder{width:min(100%,720px);aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;padding:20px;text-align:center;color:rgba(255,255,255,.4);background:linear-gradient(145deg,#172326,#0e1517);border:1px dashed rgba(101,224,206,.35);border-radius:7px}
+.slot-placeholder strong{color:var(--accent);font-size:10px;letter-spacing:.12em}.slot-placeholder span{font-size:10px}
+.image-slot img{display:block;width:auto;height:auto;max-width:100%;max-height:68vh;object-fit:contain}
+.feature-list{display:flex;flex-direction:column;gap:16px;margin-top:30px}.feature-item{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start}
+.feature-icon{width:27px;height:27px;display:flex;align-items:center;justify-content:center;color:var(--accent);background:var(--accent-dim);border:1px solid rgba(101,224,206,.18);border-radius:4px;font-size:12px;font-weight:800}
+.feature-item h3{font-size:13px;margin-bottom:5px}.feature-item p{color:var(--muted);font-size:11px;line-height:1.65}
+.number{position:absolute;right:0;top:0;color:rgba(255,255,255,.055);font-size:110px;font-weight:800;letter-spacing:-.08em;line-height:1;pointer-events:none}
+.sorting-inner{display:flex;flex-direction:column;justify-content:center;height:100%}.sorting-heading{display:flex;justify-content:space-between;align-items:end;gap:40px;margin-bottom:30px}.sorting-heading .desc{margin:0;max-width:390px}
+.sort-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:start}.sort-card{min-width:0;padding:14px;background:rgba(255,255,255,.025);border:1px solid var(--border);border-radius:6px}
+.sort-card .image-slot img{width:100%;height:auto;max-height:none}.sort-card .slot-placeholder{aspect-ratio:4/3}
+.sort-content{padding:18px 5px 5px}.sort-index{color:var(--accent);font-size:9px;font-weight:800;letter-spacing:.18em;margin-bottom:10px}.sort-card h3{font-size:21px;margin-bottom:10px}.sort-card p{color:var(--muted);font-size:12px;line-height:1.75;min-height:63px}.sort-detail{margin-top:17px;padding-top:13px;border-top:1px solid var(--border);color:rgba(255,255,255,.55);font-size:10px;line-height:1.6}.sort-detail strong{color:var(--accent)}
+.preference-panel{width:min(390px,90%);padding:28px;background:linear-gradient(145deg,#172326,#0e1517);border:1px solid rgba(101,224,206,.2);border-radius:9px;box-shadow:0 30px 90px rgba(0,0,0,.5)}
+.pref-top{display:flex;justify-content:space-between;padding-bottom:20px;border-bottom:1px solid var(--border);font-size:13px}.saved{color:var(--accent);font-size:9px;font-weight:800}
+.pref-row{display:flex;justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--border);color:var(--muted);font-size:11px}.pref-row:last-child{border:0}
+.toggle{width:31px;height:17px;border-radius:20px;background:var(--accent);position:relative}.toggle:after{content:"";position:absolute;right:3px;top:3px;width:11px;height:11px;border-radius:50%;background:#0b1718}
+.thanks{text-align:center}.thanks .inner{display:flex;flex-direction:column;align-items:center;justify-content:center}.thanks .eyebrow{justify-content:center}
+.thanks-title{max-width:900px;font-size:clamp(48px,6.5vw,88px);line-height:.98;letter-spacing:-.07em;font-weight:800}.thanks-desc{max-width:470px;margin-top:27px;color:var(--muted);font-size:14px;line-height:1.8}
+.thanks-footer{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;padding-top:18px;border-top:1px solid var(--border);color:rgba(255,255,255,.35);font-size:10px;letter-spacing:.08em}
+.dots{position:fixed;z-index:90;right:25px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px}.dots a{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.22)}.dots a.active{height:22px;border-radius:5px;background:var(--accent)}
+@media(max-width:760px){section{padding:5% 7%}.hero,.layout,.layout.reverse{grid-template-columns:1fr;gap:14px;align-content:center}.hero-copy{text-align:center}.hero-desc{margin-left:auto;margin-right:auto}.hero-image{max-height:34vh}.image-slot img{max-height:34vh}.feature-list{gap:9px;margin-top:16px}.feature-item p{font-size:10px}.title{font-size:clamp(32px,8cqw,48px)}.desc{font-size:12px;margin-top:12px}.sorting-heading{flex-direction:column;align-items:start;gap:10px;margin-bottom:15px}.sort-grid{grid-template-columns:1fr;gap:10px}.sort-card{display:grid;grid-template-columns:.85fr 1.15fr;align-items:center;gap:10px;padding:9px}.sort-content{padding:5px}.sort-card h3{font-size:17px}.sort-card p{font-size:10px;min-height:0}.sort-detail{margin-top:8px;padding-top:7px}.thanks-title{font-size:clamp(38px,9cqw,58px)}.number{font-size:70px}}
+@media(max-width:430px){section{padding:5% 6%}.sort-card{grid-template-columns:1fr}.dots{right:10px}.thanks-desc{font-size:12px}}
+</style>
+</head>
+<body>
+<div id="page">
+<div class="noise"></div>
+
+<section id="hero">
+  <div class="inner hero">
+    <div class="hero-copy">
+      <div class="hero-label"><span></span>Blender Workflow Tool</div>
+      <h1 class="hero-title">Side Panel<span class="accent">Browser 2.0</span></h1>
+      <p class="hero-desc">Organize, search and access your Blender panels from one centralized workspace. A cleaner way to manage the tools you use every day.</p>
+    </div>
+    <div class="visual"><div class="image-slot" data-image-slot="hero" data-image-label="Hero Screenshot">
+      <div class="slot-placeholder"><strong>HERO IMAGE</strong><span>Upload an image using the global controls</span></div>
+    </div></div>
+    <div class="hero-bottom"><span>PHATARIAN — BLENDER ADD-ON</span><span>01 / 06</span></div>
+  </div>
+</section>
+
+<section id="manager">
+  <div class="inner layout">
+    <div class="copy">
+      <div class="eyebrow">01 — Core Feature</div><h2 class="title"><span class="accent">Panel</span> Manager</h2>
+      <p class="desc">Build a centralized list of the Blender panels you actually use. Add the panels you need and access them directly through the browser.</p>
+      <div class="feature-list">
+        <div class="feature-item"><div class="feature-icon">+</div><div><h3>Add Panels</h3><p>Add available Blender panels to your managed list.</p></div></div>
+        <div class="feature-item"><div class="feature-icon">⌕</div><div><h3>Search and Access</h3><p>Find panels quickly instead of browsing through multiple interface categories.</p></div></div>
+        <div class="feature-item"><div class="feature-icon">×</div><div><h3>Manage Your List</h3><p>Add or remove panels as your workflow and requirements change.</p></div></div>
+      </div>
+    </div>
+    <div class="visual"><div class="image-slot" data-image-slot="panel-manager" data-image-label="Panel Manager"><div class="slot-placeholder"><strong>PANEL MANAGER</strong><span>Upload an image using the global controls</span></div></div></div>
+    <div class="number">01</div>
+  </div>
+</section>
+
+<section id="tags">
+  <div class="inner layout reverse">
+    <div class="visual"><div class="image-slot" data-image-slot="tag-management" data-image-label="Tag Management"><div class="slot-placeholder"><strong>TAG MANAGEMENT</strong><span>Upload an image using the global controls</span></div></div></div>
+    <div class="copy">
+      <div class="eyebrow">02 — Core Feature</div><h2 class="title"><span class="accent">Tag</span> Management</h2>
+      <p class="desc">Create your own tag system to group panels by task, workflow or personal preference. Keep large panel collections easier to navigate.</p>
+      <div class="feature-list">
+        <div class="feature-item"><div class="feature-icon">#</div><div><h3>Custom Tags</h3><p>Assign tags to panels and organize them into meaningful groups.</p></div></div>
+        <div class="feature-item"><div class="feature-icon">⌕</div><div><h3>Filter by Tags</h3><p>Display panels associated with the selected tag.</p></div></div>
+        <div class="feature-item"><div class="feature-icon">↔</div><div><h3>Flexible Management</h3><p>Add, remove, rename and manage tags as your collection evolves.</p></div></div>
+      </div>
+    </div>
+    <div class="number">02</div>
+  </div>
+</section>
+
+<section id="sorting">
+  <div class="inner sorting-inner">
+    <div class="sorting-heading"><div><div class="eyebrow">03 — Core Feature</div><h2 class="title"><span class="accent">Sorting</span> System</h2></div><p class="desc">Choose how your managed panels are arranged. Three sorting modes give you control over how you navigate your collection.</p></div>
+    <div class="sort-grid">
+      <article class="sort-card"><div class="image-slot" data-image-slot="sort-name" data-image-label="Sort — Name"><div class="slot-placeholder"><strong>SORT — NAME</strong><span>Upload image</span></div></div><div class="sort-content"><div class="sort-index">MODE 01</div><h3>Name</h3><p>Sort panels alphabetically by their names, from A to Z. Keep the list consistent and easy to scan.</p><div class="sort-detail"><strong>Best for:</strong> Structured and predictable panel lists.</div></div></article>
+      <article class="sort-card"><div class="image-slot" data-image-slot="sort-current-used" data-image-label="Sort — Current Used"><div class="slot-placeholder"><strong>CURRENT USED</strong><span>Upload image</span></div></div><div class="sort-content"><div class="sort-index">MODE 02</div><h3>Current Used</h3><p>Prioritize panels according to their current usage, making frequently accessed tools easier to reach.</p><div class="sort-detail"><strong>Best for:</strong> Workflows with frequently changing tools.</div></div></article>
+      <article class="sort-card"><div class="image-slot" data-image-slot="sort-custom-order" data-image-label="Sort — Custom Order"><div class="slot-placeholder"><strong>CUSTOM ORDER</strong><span>Upload image</span></div></div><div class="sort-content"><div class="sort-index">MODE 03</div><h3>Custom Order</h3><p>Arrange panels manually in your preferred sequence. Build a layout that matches your personal workflow.</p><div class="sort-detail"><strong>Best for:</strong> Personalized panel organization.</div></div></article>
+    </div>
+    <div class="number">03</div>
+  </div>
+</section>
+
+<section id="preferences">
+  <div class="inner layout reverse">
+    <div class="visual">
+      <div class="preference-panel"><div class="pref-top"><strong>Browser Preferences</strong><span class="saved">● AUTO SAVED</span></div>
+        <div class="pref-row"><span>Managed Panels</span><strong class="accent">Saved</strong></div>
+        <div class="pref-row"><span>Tag Configuration</span><strong class="accent">Saved</strong></div>
+        <div class="pref-row"><span>Sorting Preferences</span><strong class="accent">Saved</strong></div>
+        <div class="pref-row"><span>Automatic Saving</span><div class="toggle"></div></div>
+      </div>
+    </div>
+    <div class="copy">
+      <div class="eyebrow">04 — Core Feature</div><h2 class="title">Persistent <span class="accent">Preferences</span></h2>
+      <p class="desc">Your panel organization is saved automatically. Reopen Blender and continue working with your saved browser configuration.</p>
+      <div class="feature-list">
+        <div class="feature-item"><div class="feature-icon">✓</div><div><h3>Automatic Saving</h3><p>No need to manually save your browser configuration.</p></div></div>
+        <div class="feature-item"><div class="feature-icon">↻</div><div><h3>Restore Across Sessions</h3><p>Your saved setup is available when Blender is reopened.</p></div></div>
+        <div class="feature-item"><div class="feature-icon">⚙</div><div><h3>Keep Your Organization</h3><p>Retain your managed panels, tags and sorting preferences.</p></div></div>
+      </div>
+    </div>
+    <div class="number">04</div>
+  </div>
+</section>
+
+<section class="thanks" id="thank-you">
+  <div class="inner">
+    <div class="eyebrow">PHATARIAN — BLENDER WORKFLOW TOOLS</div>
+    <h2 class="thanks-title">Thank You for<br><span class="accent">Your Interest.</span></h2>
+    <p class="thanks-desc">Thank you for taking the time to explore Side Panel Browser 2.0. We hope it helps make your Blender workflow more organized and efficient.</p>
+    <div class="thanks-footer"><span>© PHATARIAN</span><span>DESIGNED FOR BLENDER ARTISTS</span></div>
+  </div>
+</section>
+
+<nav class="dots" aria-label="Section navigation">
+  <a href="#hero" class="active" aria-label="Hero"></a><a href="#manager" aria-label="Panel Manager"></a><a href="#tags" aria-label="Tag Management"></a><a href="#sorting" aria-label="Sorting System"></a><a href="#preferences" aria-label="Persistent Preferences"></a><a href="#thank-you" aria-label="Thank You"></a>
+</nav>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const page = document.getElementById("page");
+  const slots = [...document.querySelectorAll("[data-image-slot]")];
+
+  function reportSlots() {
+    parent.postMessage({
+      type: "PHATARIAN_IMAGE_SLOTS",
+      slots: slots.map(el => ({ id: el.dataset.imageSlot, label: el.dataset.imageLabel || el.dataset.imageSlot }))
+    }, "*");
+  }
+
+  function setImage(slotId, url) {
+    const slot = slots.find(el => el.dataset.imageSlot === slotId);
+    if (!slot) return;
+    slot.replaceChildren();
+    const img = new Image();
+    img.alt = slot.dataset.imageLabel || slotId;
+    img.src = url;
+    slot.appendChild(img);
+    slot.classList.add("has-image");
+  }
+
+  window.addEventListener("message", event => {
+    const data = event.data || {};
+    if (data.type === "PHATARIAN_REQUEST_SLOTS") reportSlots();
+    if (data.type === "PHATARIAN_SET_IMAGE") setImage(data.slotId, data.imageUrl);
+  });
+
+  const sections = [...document.querySelectorAll("section")];
+  const dots = [...document.querySelectorAll(".dots a")];
+  function updateDots() {
+    const center = page.getBoundingClientRect().top + page.clientHeight / 2;
+    let active = sections[0], distance = Infinity;
+    sections.forEach(section => {
+      const rect = section.getBoundingClientRect();
+      const d = Math.abs(rect.top + rect.height / 2 - center);
+      if (d < distance) { distance = d; active = section; }
+    });
+    dots.forEach(dot => dot.classList.toggle("active", dot.hash === "#" + active.id));
+  }
+  page.addEventListener("scroll", updateDots, { passive:true });
+  dots.forEach(dot => dot.addEventListener("click", event => {
+    const target = document.querySelector(dot.getAttribute("href"));
+    if (!target) return;
+    event.preventDefault();
+    page.scrollTo({ top: target.offsetTop, behavior:"smooth" });
+  }));
+
+  window.addEventListener("load", () => {
+    parent.postMessage({ type:"PHATARIAN_READY" }, "*");
+    reportSlots();
+    updateDots();
+  });
+})();
+</script>
+</body>
+</html>

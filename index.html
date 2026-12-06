@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#000000">
+<title>Phatarian Product Viewer</title>
+<link rel="stylesheet" href="core/core.css">
+</head>
+<body>
+<div id="app-shell">
+  <main id="canvas-frame">
+    <iframe id="product-frame" src="product_pages/side_panel.html" title="Product page"></iframe>
+  </main>
+
+  <div id="page-controls" aria-label="Global controls">
+    <label class="product-picker">
+      <span>PRODUCT</span>
+      <select id="product-select" aria-label="Select product">
+        <option value="product_pages/side_panel.html">Side Panel Browser 2.0</option>
+        <option value="product_pages/maxblend.html">MaxBlend Object Transfer</option>
+        <option value="product_pages/cad_rebuild.html">CAD Rebuild</option>
+      </select>
+    </label>
+
+    <div class="control-divider"></div>
+
+    <div class="ratio-controls" aria-label="Canvas aspect ratio">
+      <button class="ratio-button" data-ratio="2">2:1</button>
+      <button class="ratio-button" data-ratio="1.3333333333">4:3</button>
+      <button class="ratio-button active" data-ratio="1.7777777778">16:9</button>
+      <button class="ratio-button" data-ratio="1">1:1</button>
+    </div>
+
+    <div class="control-divider"></div>
+
+    <label class="upload-control" title="Upload an image to a product image slot">
+      <span>UPLOAD IMAGE</span>
+      <input id="image-input" type="file" accept="image/*">
+    </label>
+
+    <select id="image-slot-select" class="slot-select" aria-label="Choose image slot">
+      <option value="">Loading image slots…</option>
+    </select>
+
+    <div class="control-divider"></div>
+
+    <button class="capture-button" id="capture-button" title="Capture visible canvas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/>
+        <circle cx="12" cy="13" r="4"/>
+      </svg>
+      <span>CAPTURE</span>
+    </button>
+  </div>
+</div>
+
+<script src="core/ratio.js" defer></script>
+<script src="core/image-loader.js" defer></script>
+<script src="core/capture.js" defer></script>
+<script src="core/app.js" defer></script>
+</body>
+</html>

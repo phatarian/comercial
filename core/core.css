@@ -1,0 +1,56 @@
+* { box-sizing: border-box; }
+:root {
+  --bg: #000;
+  --surface: rgba(9,13,15,.94);
+  --accent: #65e0ce;
+  --border: rgba(101,224,206,.22);
+  --page-ratio: 1.7777777778;
+}
+html, body { width:100%; height:100%; margin:0; overflow:hidden; background:#000; }
+body { color:#edf4f2; font-family:Inter,"Segoe UI",Arial,sans-serif; }
+#app-shell { position:fixed; inset:0; overflow:hidden; background:#000; }
+#canvas-frame {
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  width:min(100vw, calc(100svh * var(--page-ratio)));
+  height:min(100svh, calc(100vw / var(--page-ratio)));
+  overflow:hidden; background:#090d0f;
+  box-shadow:0 0 0 1px rgba(255,255,255,.035);
+}
+#product-frame { display:block; width:100%; height:100%; border:0; background:#090d0f; }
+#page-controls {
+  position:absolute; z-index:1000; right:12px; bottom:12px;
+  display:flex; align-items:center; flex-wrap:wrap; gap:4px;
+  max-width:calc(100vw - 24px); padding:5px;
+  background:var(--surface); border:1px solid var(--border); border-radius:6px;
+  backdrop-filter:blur(14px); box-shadow:0 5px 24px rgba(0,0,0,.4);
+}
+.ratio-controls { display:flex; gap:3px; }
+.ratio-button, .capture-button, .upload-control {
+  min-height:29px; padding:0 9px; border:0; border-radius:4px;
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  background:transparent; color:rgba(255,255,255,.68);
+  font:800 9px/1 Inter,"Segoe UI",Arial,sans-serif; letter-spacing:.07em;
+  cursor:pointer; white-space:nowrap; transition:.2s ease;
+}
+.ratio-button:hover, .upload-control:hover { color:var(--accent); background:rgba(101,224,206,.09); }
+.ratio-button.active { color:#071110; background:var(--accent); }
+.capture-button { color:var(--accent); }
+.capture-button:hover { color:#071110; background:var(--accent); }
+.capture-button:disabled { opacity:.45; cursor:wait; }
+.capture-button svg { width:14px; height:14px; }
+.control-divider { width:1px; height:19px; background:rgba(255,255,255,.16); margin:0 2px; }
+.product-picker { display:flex; align-items:center; gap:6px; padding:0 4px; }
+.product-picker span { color:#82918d; font-size:8px; font-weight:800; letter-spacing:.1em; }
+.product-picker select, .slot-select {
+  max-width:170px; min-height:27px; padding:0 6px; border:1px solid rgba(255,255,255,.12);
+  border-radius:3px; outline:none; color:#dce8e5; background:#111a1c;
+  font:600 10px Inter,"Segoe UI",Arial,sans-serif;
+}
+.slot-select { max-width:150px; }
+.upload-control { border:1px solid rgba(101,224,206,.22); color:var(--accent); }
+.upload-control input { display:none; }
+@media (max-width:760px) {
+  #page-controls { left:8px; right:8px; bottom:8px; justify-content:center; }
+  .product-picker select { max-width:125px; }
+  .slot-select { max-width:115px; }
+}
