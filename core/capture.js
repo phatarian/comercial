@@ -19,6 +19,7 @@
     button.textContent = "CAPTURING…";
 
     try {
+      document.body.classList.add("capturing");
       await paint();
       stream = await navigator.mediaDevices.getDisplayMedia({
         video: { displaySurface: "browser", frameRate: { ideal: 30, max: 60 } },
@@ -84,6 +85,7 @@
       console.error("Capture failed:", error);
       alert(error.name === "NotAllowedError" ? "Screen capture was cancelled or permission was denied." : `Unable to capture canvas.\n\n${error.message || "Please try again."}`);
     } finally {
+      document.body.classList.remove("capturing");
       if (stream) stream.getTracks().forEach(track => track.stop());
       if (video) { video.pause(); video.srcObject = null; video.remove(); }
       if (canvas) { canvas.width = 0; canvas.height = 0; }
