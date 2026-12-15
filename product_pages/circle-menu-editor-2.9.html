@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Circle Menu Editor 2.9 — Phatarian</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      background: #090d0f;
+      color: #edf4f2;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+    }
+    body { overflow-x: hidden; }
+    main {
+      min-height: 100%;
+      padding: 6% 8%;
+      background:
+        radial-gradient(circle at 75% 18%, rgba(45, 130, 119, .14), transparent 42%),
+        radial-gradient(circle at 15% 80%, rgba(101, 224, 206, .06), transparent 38%),
+        #090d0f;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    /* HERO SECTION */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 6%;
+      align-items: center;
+      margin-bottom: 72px;
+    }
+    .eyebrow {
+      color: #65e0ce;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+    .title {
+      font-size: clamp(40px, 5.5vw, 72px);
+      line-height: .98;
+      letter-spacing: -.06em;
+      margin: 18px 0;
+    }
+    .accent { color: #65e0ce; }
+    .version-badge {
+      display: inline-block;
+      vertical-align: middle;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: rgba(101, 224, 206, .12);
+      border: 1px solid rgba(101, 224, 206, .35);
+      color: #65e0ce;
+      margin-left: 8px;
+    }
+    .desc {
+      color: #879692;
+      line-height: 1.8;
+      font-size: 14px;
+      max-width: 470px;
+      margin-bottom: 24px;
+    }
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill {
+      font-size: 11px;
+      color: #b5c4c0;
+      background: #111a1c;
+      border: 1px solid rgba(101, 224, 206, .18);
+      padding: 6px 12px;
+      border-radius: 6px;
+      letter-spacing: .03em;
+    }
+
+    /* IMAGE SLOTS */
+    .slot {
+      min-height: 240px;
+      aspect-ratio: 4/3;
+      border: 1px dashed rgba(101, 224, 206, .4);
+      border-radius: 8px;
+      background: #111a1c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #65e0ce;
+      font-size: 11px;
+      letter-spacing: .1em;
+      overflow: hidden;
+      padding: 12px;
+    }
+    .slot img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    .slot-sm {
+      min-height: 170px;
+      aspect-ratio: 16/10;
+      margin-top: 16px;
+    }
+
+    /* SECTION HEADERS */
+    .section {
+      margin-top: 64px;
+      padding-top: 48px;
+      border-top: 1px solid rgba(101, 224, 206, .12);
+    }
+    .section-head {
+      margin-bottom: 28px;
+    }
+    .section-title {
+      font-size: clamp(22px, 3vw, 30px);
+      letter-spacing: -.04em;
+      margin: 8px 0 6px;
+    }
+    .section-sub {
+      color: #879692;
+      font-size: 13.5px;
+      margin: 0;
+      max-width: 620px;
+      line-height: 1.6;
+    }
+
+    /* FEATURE CARDS GRID */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+    .card {
+      background: #0e1517;
+      border: 1px solid rgba(101, 224, 206, .14);
+      border-radius: 10px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 16px;
+      letter-spacing: -.02em;
+      color: #edf4f2;
+    }
+    .card p {
+      margin: 0;
+      color: #879692;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+    .card ul {
+      margin: 12px 0 0;
+      padding-left: 16px;
+      color: #879692;
+      font-size: 12.5px;
+      line-height: 1.75;
+    }
+    .card li strong {
+      color: #c7d6d2;
+      font-weight: 600;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: #65e0ce;
+      margin-bottom: 10px;
+    }
+
+    /* SHOWCASE SPLIT */
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    /* CHANGELOG & SPECS */
+    .specs-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 48px;
+      padding: 22px;
+      background: #0e1517;
+      border: 1px solid rgba(101, 224, 206, .15);
+      border-radius: 10px;
+    }
+    .spec-item span {
+      display: block;
+      font-size: 10px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: #65736f;
+      margin-bottom: 6px;
+    }
+    .spec-item strong {
+      font-size: 14px;
+      color: #edf4f2;
+    }
+
+    .footer {
+      margin-top: 56px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(101, 224, 206, .1);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      color: #65736f;
+      font-size: 10px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 860px) {
+      .hero, .split, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .specs-bar { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="container">
+
+      <!-- HERO -->
+      <section class="hero">
+        <div>
+          <div class="eyebrow">PHATARIAN — BLENDER 5.0+ RADIAL UI</div>
+          <h1 class="title">Circle Menu <span class="accent">Editor</span><span class="version-badge">2.9</span></h1>
+          <p class="desc">
+            A complete GPU-accelerated radial pie menu library for Blender 5.0+. Build multi-tier Circle Menus with liquid glass refraction, custom shader effects, nested submenus, and one-click right-click capture from anywhere in the interface.
+          </p>
+          <div class="pills">
+            <span class="pill">2–24 Sectors</span>
+            <span class="pill">Liquid Glass &amp; Solid Mode</span>
+            <span class="pill">Nested Submenus</span>
+            <span class="pill">Click &amp; Flick</span>
+            <span class="pill">768 Built-in PNG Icons</span>
+          </div>
+        </div>
+        <div class="slot" data-image-slot="cme-hero" data-image-label="Circle Menu Hero">
+          <span>CIRCLE MENU HERO IMAGE SLOT</span>
+        </div>
+      </section>
+
+      <!-- NEW IN 2.9: SUBMENUS & LIQUID GLASS -->
+      <section class="section">
+        <div class="section-head">
+          <div class="eyebrow">NEW IN VERSION 2.9</div>
+          <h2 class="section-title">Submenu Layers &amp; Liquid Glass Feedback</h2>
+          <p class="section-sub">
+            Organize complex workflows without cluttering the main ring, paired with smooth viewport-refracting hover feedback.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div>
+              <span class="tag">SUBMENU LAYER</span>
+              <h3>Parent Sectors &amp; Wipe-Down Stacks</h3>
+              <p>
+                Switch any sector between <strong>Direct Action</strong> and <strong>Submenu</strong> without losing stored properties. Hovering or clicking a Parent Sector reveals an external vertical stack with a smooth Wipe Down animation.
+              </p>
+              <ul>
+                <li><strong>Automatic Generation:</strong> Right-clicking Blender submenus (e.g., <em>Mesh &gt; Merge</em>) or enum operators auto-populates child sub-sectors.</li>
+                <li><strong>Full Customization:</strong> Reorder children, assign custom icons, toggles, and background tints manually or via <em>Generate from Blender Menu</em>.</li>
+              </ul>
+            </div>
+            <div class="slot slot-sm" data-image-slot="cme-submenus" data-image-label="Submenu Stack Preview">
+              <span>SUBMENU WIPE-DOWN STACK SLOT</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div>
+              <span class="tag">GPU SHADER UI</span>
+              <h3>Liquid Glass &amp; Solid Color Modes</h3>
+              <p>
+                Hovered sectors bend and tint the viewport behind them using real-time refraction, chromatic aberration, Fresnel rims, and specular highlights—easing smoothly in 0.12s.
+              </p>
+              <ul>
+                <li><strong>Smart Auto-Fit:</strong> Icons and labels scale up on hover while non-hovered sectors subtly recede for clear focus.</li>
+                <li><strong>Per-Menu Glass Toggle:</strong> Switch between refractive Liquid Glass and clean Solid Color backgrounds per menu.</li>
+              </ul>
+            </div>
+            <div class="slot slot-sm" data-image-slot="cme-glass" data-image-label="Liquid Glass Hover">
+              <span>LIQUID GLASS HOVER EFFECT SLOT</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CORE WORKFLOW -->
+      <section class="section">
+        <div class="section-head">
+          <div class="eyebrow">WORKFLOW &amp; CUSTOMIZATION</div>
+          <h2 class="section-title">Designed for Speed in Every Editor</h2>
+          <p class="section-sub">
+            Configure everything directly inside <em>Preferences &gt; Add-ons &gt; Phatarian Circle Menu Editor</em> with live GPU preview.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <div>
+              <span class="tag">3-COLUMN STUDIO</span>
+              <h3>Live Preferences Editor</h3>
+              <p>
+                Manage menus (25%), sector settings (41.7%), and a real-time interactive GPU preview (33.3%) with a clickable sector picker.
+              </p>
+              <ul>
+                <li>Create, duplicate, reorder &amp; JSON Import/Export (v4).</li>
+                <li>Adjust 2–24 sectors, menu scale, and Center Cancel Disk size.</li>
+                <li>768 bundled Blender PNG icons plus custom PNG support.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="card">
+            <div>
+              <span class="tag">INSTANT CAPTURE</span>
+              <h3>Add From Anywhere</h3>
+              <p>
+                Right-click any button, operator, submenu, or property in Blender 5.0+ and choose <strong>Add to Circle Menu...</strong>
+              </p>
+              <ul>
+                <li>Preserves operator properties and array component selection.</li>
+                <li>Auto-selects empty slots or creates new sectors/menus on the fly.</li>
+                <li>Native Blender keymap integration with conflict flagging.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="card">
+            <div>
+              <span class="tag">INPUT &amp; FX</span>
+              <h3>Click, Flick &amp; Python FX</h3>
+              <p>
+                Trigger actions with precision clicks or fast gesture flicks, enhanced by modular Python hover border scripts.
+              </p>
+              <ul>
+                <li><strong>Flick Mode:</strong> Hold hotkey, flick &ge;20px toward a sector, and release.</li>
+                <li><strong>Modular Effects:</strong> Includes <em>Water Ripple</em>, <em>Border Glow</em>, and <em>Pulse</em>, plus a template to script your own.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PREFERENCES SHOWCASE -->
+      <section class="section">
+        <div class="split">
+          <div>
+            <div class="eyebrow">PREFERENCES WORKSPACE</div>
+            <h2 class="section-title">Real-Time Interactive Preview &amp; Keymap Control</h2>
+            <p class="desc">
+              Bind the same shortcut across different Blender editors (3D View, UV, Shader, Geometry Nodes) to open context-specific Circle Menus. Every keymap row supports Press, Release, Click, Double Click, Drag directions, and Key Modifiers—saved natively with your Blender Preferences.
+            </p>
+          </div>
+          <div class="slot" data-image-slot="cme-preferences" data-image-label="Preferences Three-Column Layout">
+            <span>PREFERENCES 3-COLUMN UI SLOT</span>
+          </div>
+        </div>
+
+        <div class="specs-bar">
+          <div class="spec-item">
+            <span>Compatibility</span>
+            <strong>Blender 5.0+ (Backward Compatible)</strong>
+          </div>
+          <div class="spec-item">
+            <span>Icon Library</span>
+            <strong>768 PNG Icons + Custom PNG</strong>
+          </div>
+          <div class="spec-item">
+            <span>Interaction Modes</span>
+            <strong>Click / Gesture Flick (&ge;20px)</strong>
+          </div>
+          <div class="spec-item">
+            <span>Export Format</span>
+            <strong>JSON v4 (Reads v2.8 &amp; Earlier)</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- FOOTER -->
+      <div class="footer">
+        <span>PHATARIAN — CIRCLE MENU EDITOR 2.9</span>
+        <span>BLENDER 5.0+ WORKFLOW ADD-ON</span>
+      </div>
+
+    </div>
+  </main>
+  <script src="../core/product-bridge.js"></script>
+</body>
+</html>
