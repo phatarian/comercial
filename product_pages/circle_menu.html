@@ -20,9 +20,6 @@
   --accent-light:#D8C9FF;
   --accent-dim:rgba(182,154,255,.12);
   --accent-border:rgba(182,154,255,.3);
-
-  --glass-bg:rgba(25,21,34,.30);
-  --glass-border:rgba(255,255,255,.10);
 }
 
 *{margin:0;padding:0;box-sizing:border-box}
@@ -44,8 +41,7 @@ body{overflow:hidden}
   scroll-snap-type:y mandatory;
   scrollbar-width:none;
   position:relative;
-  background:
-    radial-gradient(ellipse at 50% 50%,#171020 0%,#0D0B12 75%);
+  background:radial-gradient(ellipse at 50% 50%,#171020 0%,#0D0B12 75%);
   overscroll-behavior-y:contain;
   -webkit-overflow-scrolling:touch;
 }
@@ -160,12 +156,15 @@ section:after{
   background:var(--accent);
 }
 
+/* TITLE SIZES */
+
 .title{
-  font-size:clamp(34px,4.2vw,58px);
-  line-height:1.02;
-  letter-spacing:-.05em;
+  font-size:clamp(42px,5.2vw,76px);
+  line-height:.98;
+  letter-spacing:-.055em;
   font-weight:800;
 }
+
 .accent{color:var(--accent)}
 
 .desc{
@@ -211,9 +210,9 @@ section:after{
 }
 
 .hero-title{
-  font-size:clamp(42px,4.8vw,72px);
-  line-height:.96;
-  letter-spacing:-.06em;
+  font-size:clamp(54px,6.2vw,92px);
+  line-height:.94;
+  letter-spacing:-.065em;
   font-weight:800;
 }
 .hero-title span{display:block}
@@ -567,10 +566,10 @@ section:after{
 .thanks .eyebrow{justify-content:center}
 
 .thanks-title{
-  max-width:900px;
-  font-size:clamp(44px,6vw,82px);
-  line-height:.98;
-  letter-spacing:-.06em;
+  max-width:1000px;
+  font-size:clamp(58px,7.2vw,100px);
+  line-height:.95;
+  letter-spacing:-.065em;
   font-weight:800;
 }
 
@@ -683,7 +682,13 @@ section:after{
 
   .feature-item p{font-size:10.5px}
 
-  .title{font-size:clamp(30px,7vw,44px)}
+  .title{
+    font-size:clamp(36px,8vw,56px);
+  }
+
+  .hero-title{
+    font-size:clamp(48px,11vw,72px);
+  }
 
   .desc{
     font-size:12px;
@@ -711,7 +716,7 @@ section:after{
   .appearance-grid{grid-template-columns:1fr}
 
   .thanks-title{
-    font-size:clamp(36px,8vw,54px);
+    font-size:clamp(44px,9vw,64px);
   }
 
   .number{font-size:60px}
@@ -724,7 +729,17 @@ section:after{
 
   .hero{padding-bottom:30px}
 
-  .hero-title{font-size:clamp(40px,12vw,56px)}
+  .hero-title{
+    font-size:clamp(44px,12vw,60px);
+  }
+
+  .title{
+    font-size:clamp(34px,9vw,44px);
+  }
+
+  .thanks-title{
+    font-size:clamp(40px,10vw,52px);
+  }
 
   .layout,.layout.reverse{gap:12px}
 
