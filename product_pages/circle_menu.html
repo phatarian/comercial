@@ -1,0 +1,1132 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0D0B12">
+<meta name="description" content="Circle Pie Menu — A fully customizable radial menu for Blender by Phatarian.">
+<title>Circle Pie Menu — Phatarian</title>
+
+<style>
+:root{
+  --bg:#0D0B12;
+  --surface:#191522;
+  --surface2:#211B2D;
+  --border:rgba(255,255,255,.09);
+  --text:#F2EFF8;
+  --muted:#91899D;
+  --accent:#B69AFF;
+  --accent-light:#D8C9FF;
+  --accent-dim:rgba(182,154,255,.12);
+  --accent-border:rgba(182,154,255,.3);
+
+  --glass-bg:rgba(25,21,34,.30);
+  --glass-border:rgba(255,255,255,.10);
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+html,body{
+  width:100%;
+  height:100%;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,"Segoe UI",Arial,sans-serif;
+}
+
+body{overflow:hidden}
+
+#page{
+  width:100%;
+  height:100%;
+  overflow-y:auto;
+  scroll-snap-type:y mandatory;
+  scrollbar-width:none;
+  position:relative;
+  background:
+    radial-gradient(ellipse at 50% 50%,#171020 0%,#0D0B12 75%);
+  overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;
+}
+#page::-webkit-scrollbar{display:none}
+
+#page:before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:20;
+  background:
+    radial-gradient(circle at 85% 15%,rgba(119,75,180,.12),transparent 35%),
+    radial-gradient(circle at 10% 85%,rgba(86,54,130,.09),transparent 35%);
+}
+
+.noise{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:30;
+  opacity:.025;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+}
+
+/* SECTION GLASS + CHROMATIC BORDER */
+
+section{
+  position:relative;
+  isolation:isolate;
+  width:100%;
+  height:100%;
+  min-height:100%;
+  overflow:hidden;
+  scroll-snap-align:start;
+  scroll-snap-stop:always;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:2.5% 3.5%;
+  z-index:1;
+}
+
+section:before{
+  content:"";
+  position:absolute;
+  inset:1.5% 2%;
+  z-index:-2;
+  pointer-events:none;
+  border-radius:20px;
+  background:
+    radial-gradient(ellipse at 15% 0%,rgba(182,154,255,.10),transparent 42%),
+    radial-gradient(ellipse at 90% 100%,rgba(91,171,255,.07),transparent 42%),
+    linear-gradient(135deg,rgba(255,255,255,.055),rgba(255,255,255,.012) 45%,rgba(255,255,255,.025));
+  border:1px solid rgba(255,255,255,.055);
+  backdrop-filter:blur(22px) saturate(135%);
+  -webkit-backdrop-filter:blur(22px) saturate(135%);
+  box-shadow:
+    0 20px 80px rgba(0,0,0,.18),
+    inset 0 1px 0 rgba(255,255,255,.045);
+}
+
+section:after{
+  content:"";
+  position:absolute;
+  inset:1.5% 2%;
+  z-index:-1;
+  pointer-events:none;
+  border-radius:20px;
+  padding:1px;
+  background:linear-gradient(
+    125deg,
+    rgba(100,220,255,.38),
+    rgba(182,154,255,.52) 28%,
+    rgba(255,255,255,.07) 48%,
+    rgba(255,130,190,.30) 72%,
+    rgba(100,220,255,.28)
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+  opacity:.55;
+}
+
+.inner{
+  width:100%;
+  max-width:1720px;
+  height:100%;
+  max-height:94vh;
+  margin:auto;
+  position:relative;
+  z-index:2;
+}
+
+.eyebrow{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  color:var(--accent);
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  margin-bottom:12px;
+}
+.eyebrow:before{
+  content:"";
+  width:22px;
+  height:1px;
+  background:var(--accent);
+}
+
+.title{
+  font-size:clamp(34px,4.2vw,58px);
+  line-height:1.02;
+  letter-spacing:-.05em;
+  font-weight:800;
+}
+.accent{color:var(--accent)}
+
+.desc{
+  color:var(--muted);
+  font-size:13.5px;
+  line-height:1.65;
+  max-width:440px;
+  margin-top:14px;
+}
+
+.hero{
+  display:grid;
+  grid-template-columns:.68fr 1.32fr;
+  align-items:center;
+  gap:3%;
+  height:100%;
+}
+
+.hero-copy,.copy{position:relative;z-index:2}
+
+.hero-label{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  color:var(--accent);
+  background:var(--accent-dim);
+  border:1px solid var(--accent-border);
+  padding:6px 11px;
+  border-radius:3px;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.15em;
+  text-transform:uppercase;
+  margin-bottom:18px;
+}
+
+.hero-label span{
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:var(--accent);
+  box-shadow:0 0 12px var(--accent);
+}
+
+.hero-title{
+  font-size:clamp(42px,4.8vw,72px);
+  line-height:.96;
+  letter-spacing:-.06em;
+  font-weight:800;
+}
+.hero-title span{display:block}
+
+.hero-desc{
+  max-width:410px;
+  margin-top:18px;
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.65;
+}
+
+.hero-bottom{
+  position:absolute;
+  bottom:0;
+  left:0;
+  right:0;
+  display:flex;
+  justify-content:space-between;
+  color:rgba(255,255,255,.35);
+  font-size:9px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+}
+
+.layout{
+  display:grid;
+  grid-template-columns:.68fr 1.32fr;
+  align-items:center;
+  gap:3.5%;
+  height:100%;
+}
+.layout.reverse{grid-template-columns:1.32fr .68fr}
+
+.visual{
+  width:100%;
+  height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-width:0;
+}
+
+.image-slot{
+  position:relative;
+  width:100%;
+  height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-width:0;
+}
+
+.image-frame{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  max-width:100%;
+  max-height:84vh;
+  overflow:hidden;
+  border:1px solid var(--accent-border);
+  border-radius:8px;
+  background:rgba(25,21,34,.8);
+  box-shadow:0 0 22px rgba(182,154,255,.09),0 24px 64px rgba(0,0,0,.5);
+}
+
+.image-frame img,.image-slot img{
+  display:block;
+  width:100%;
+  height:auto;
+  max-width:100%;
+  max-height:84vh;
+  object-fit:contain;
+  border-radius:7px;
+  border:1px solid rgba(182,154,255,.2);
+  box-shadow:0 20px 55px rgba(0,0,0,.45);
+}
+
+.slot-placeholder{
+  width:100%;
+  max-width:960px;
+  aspect-ratio:16/10;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  gap:8px;
+  padding:20px;
+  text-align:center;
+  color:rgba(255,255,255,.4);
+  background:linear-gradient(145deg,#211B2D,#120F19);
+  border:1px dashed var(--accent-border);
+  border-radius:8px;
+}
+
+.slot-placeholder strong{
+  color:var(--accent);
+  font-size:11px;
+  letter-spacing:.12em;
+}
+.slot-placeholder span{font-size:10px}
+
+.feature-list{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  margin-top:20px;
+}
+
+.feature-item{
+  display:grid;
+  grid-template-columns:28px 1fr;
+  gap:10px;
+  align-items:start;
+}
+
+.feature-icon{
+  width:26px;
+  height:26px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--accent);
+  background:var(--accent-dim);
+  border:1px solid var(--accent-border);
+  border-radius:4px;
+  font-size:11px;
+  font-weight:800;
+}
+
+.feature-item h3{
+  font-size:13px;
+  margin-bottom:3px;
+}
+
+.feature-item p{
+  color:var(--muted);
+  font-size:11.5px;
+  line-height:1.5;
+}
+
+.experimental-note{
+  margin-top:7px;
+  padding:8px 10px;
+  border-left:2px solid rgba(255,190,120,.65);
+  background:rgba(255,190,120,.055);
+  color:rgba(255,210,165,.78);
+  font-size:10px;
+  line-height:1.5;
+  border-radius:0 4px 4px 0;
+}
+
+.number{
+  position:absolute;
+  right:0;
+  top:-6px;
+  color:rgba(255,255,255,.045);
+  font-size:88px;
+  font-weight:800;
+  letter-spacing:-.08em;
+  line-height:1;
+  pointer-events:none;
+}
+
+/* SUBMENU */
+
+.submenu-inner{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  height:100%;
+}
+
+.submenu-heading{
+  display:flex;
+  justify-content:space-between;
+  align-items:end;
+  gap:30px;
+  margin-bottom:18px;
+}
+
+.submenu-heading .desc{
+  margin:0;
+  max-width:440px;
+}
+
+.submenu-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:16px;
+  align-items:stretch;
+}
+
+.submenu-card{
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  padding:12px;
+  background:rgba(255,255,255,.025);
+  border:1px solid var(--border);
+  border-radius:7px;
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+}
+
+.submenu-card .image-slot{
+  height:auto;
+  flex:1;
+}
+
+.submenu-card .image-slot img{
+  width:100%;
+  height:auto;
+  max-height:37vh;
+  object-fit:contain;
+}
+
+.submenu-card .slot-placeholder{
+  aspect-ratio:16/10;
+}
+
+.submenu-content{padding:12px 4px 2px}
+
+.submenu-index{
+  color:var(--accent);
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:.18em;
+  margin-bottom:6px;
+}
+
+.submenu-card h3{
+  font-size:18px;
+  margin-bottom:6px;
+}
+
+.submenu-card p{
+  color:var(--muted);
+  font-size:11.5px;
+  line-height:1.55;
+  min-height:36px;
+}
+
+/* APPEARANCE */
+
+.appearance-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+  margin-top:20px;
+}
+
+.appearance-item{
+  padding:12px;
+  background:rgba(255,255,255,.025);
+  border:1px solid var(--border);
+  border-radius:6px;
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+}
+
+.appearance-item strong{
+  display:block;
+  font-size:12px;
+  margin-bottom:5px;
+}
+
+.appearance-item p{
+  color:var(--muted);
+  font-size:10.5px;
+  line-height:1.5;
+}
+
+/* IMPORT EXPORT */
+
+.io-panel{
+  width:min(540px,95%);
+  padding:28px;
+  background:linear-gradient(145deg,rgba(33,27,45,.78),rgba(18,15,25,.68));
+  border:1px solid var(--accent-border);
+  border-radius:10px;
+  box-shadow:0 30px 90px rgba(0,0,0,.5);
+  backdrop-filter:blur(18px) saturate(140%);
+  -webkit-backdrop-filter:blur(18px) saturate(140%);
+}
+
+.io-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding-bottom:20px;
+  border-bottom:1px solid var(--border);
+  font-size:15px;
+}
+
+.io-status{
+  color:var(--accent);
+  font-size:10px;
+  font-weight:800;
+}
+
+.io-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:16px 0;
+  border-bottom:1px solid var(--border);
+  color:var(--muted);
+  font-size:12px;
+}
+
+.io-row:last-child{border:0}
+
+.io-row strong{
+  color:var(--accent-light);
+  font-size:11px;
+}
+
+.io-buttons{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-top:20px;
+}
+
+.io-button{
+  padding:13px;
+  text-align:center;
+  border:1px solid var(--accent-border);
+  border-radius:5px;
+  color:var(--accent-light);
+  background:var(--accent-dim);
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.08em;
+}
+
+/* END */
+
+.thanks{text-align:center}
+
+.thanks .inner{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+
+.thanks .eyebrow{justify-content:center}
+
+.thanks-title{
+  max-width:900px;
+  font-size:clamp(44px,6vw,82px);
+  line-height:.98;
+  letter-spacing:-.06em;
+  font-weight:800;
+}
+
+.thanks-desc{
+  max-width:480px;
+  margin-top:20px;
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.7;
+}
+
+.feedback-note{
+  max-width:500px;
+  margin-top:16px;
+  color:var(--accent-light);
+  font-size:12px;
+  line-height:1.7;
+}
+
+.thanks-footer{
+  position:absolute;
+  bottom:0;
+  left:0;
+  right:0;
+  display:flex;
+  justify-content:space-between;
+  padding-top:14px;
+  border-top:1px solid var(--border);
+  color:rgba(255,255,255,.35);
+  font-size:10px;
+  letter-spacing:.08em;
+}
+
+/* NAVIGATION */
+
+.dots{
+  position:fixed;
+  z-index:90;
+  right:14px;
+  top:50%;
+  transform:translateY(-50%);
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+
+.dots a{
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:rgba(255,255,255,.22);
+  transition:all .25s ease;
+}
+
+.dots a.active{
+  height:20px;
+  border-radius:5px;
+  background:var(--accent);
+  box-shadow:0 0 10px rgba(182,154,255,.4);
+}
+
+/* RESPONSIVE */
+
+@media(max-width:860px){
+  section{
+    padding:4% 5%;
+    height:auto;
+    min-height:100svh;
+  }
+
+  section:before,
+  section:after{
+    inset:10px 12px;
+    border-radius:15px;
+  }
+
+  .inner{
+    height:auto;
+    max-height:none;
+  }
+
+  .hero,.layout,.layout.reverse{
+    grid-template-columns:1fr;
+    gap:16px;
+    align-content:center;
+  }
+
+  .hero-copy{text-align:center}
+
+  .hero-copy .hero-label{
+    justify-content:center;
+  }
+
+  .hero-desc{
+    margin-left:auto;
+    margin-right:auto;
+  }
+
+  .hero-bottom{bottom:0}
+
+  .image-slot img,.image-frame,.image-frame img{
+    max-height:38vh;
+    width:auto;
+  }
+
+  .feature-list{
+    gap:8px;
+    margin-top:14px;
+  }
+
+  .feature-item p{font-size:10.5px}
+
+  .title{font-size:clamp(30px,7vw,44px)}
+
+  .desc{
+    font-size:12px;
+    margin-top:10px;
+  }
+
+  .submenu-heading{
+    flex-direction:column;
+    align-items:start;
+    gap:8px;
+    margin-bottom:12px;
+  }
+
+  .submenu-grid{gap:10px}
+
+  .submenu-card h3{font-size:15px}
+
+  .submenu-card p{
+    font-size:10.5px;
+    min-height:0;
+  }
+
+  .submenu-card .image-slot img{max-height:28vh}
+
+  .appearance-grid{grid-template-columns:1fr}
+
+  .thanks-title{
+    font-size:clamp(36px,8vw,54px);
+  }
+
+  .number{font-size:60px}
+}
+
+@media(max-width:480px){
+  #page{scroll-snap-type:y proximity}
+
+  section{padding:30px 6%}
+
+  .hero{padding-bottom:30px}
+
+  .hero-title{font-size:clamp(40px,12vw,56px)}
+
+  .layout,.layout.reverse{gap:12px}
+
+  .submenu-grid{grid-template-columns:1fr}
+
+  .submenu-card{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    align-items:center;
+    gap:10px;
+  }
+
+  .submenu-content{padding:4px}
+
+  .submenu-card .image-slot img{max-height:24vh}
+
+  .dots{right:8px}
+
+  .thanks-desc{font-size:12px}
+
+  .io-panel{padding:20px}
+}
+</style>
+</head>
+
+<body>
+<div id="page">
+<div class="noise"></div>
+
+<!-- HERO -->
+
+<section id="hero">
+  <div class="inner hero">
+    <div class="hero-copy">
+      <div class="hero-label"><span></span>Blender Add-on</div>
+
+      <h1 class="hero-title">
+        Circle
+        <span class="accent">Pie Menu</span>
+      </h1>
+
+      <p class="hero-desc">
+        Create, customize and organize your own radial menus in Blender.
+        Access your favorite tools faster with flexible hotkeys,
+        nested submenus and customizable visual effects.
+      </p>
+    </div>
+
+    <div class="visual">
+      <div class="image-slot" data-image-slot="hero" data-image-label="Circle Pie Menu — Hero">
+        <div class="slot-placeholder">
+          <strong>HERO IMAGE</strong>
+          <span>Circle Pie Menu Preview</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-bottom">
+      <span>PHATARIAN — BLENDER ADD-ON</span>
+      <span>01 / 06</span>
+    </div>
+  </div>
+</section>
+
+<!-- MENU EDITOR -->
+
+<section id="editor">
+  <div class="inner layout">
+
+    <div class="copy">
+      <div class="eyebrow">01 — Core Feature</div>
+
+      <h2 class="title">
+        Menu
+        <span class="accent">Editor</span>
+      </h2>
+
+      <p class="desc">
+        Build and manage your Circle Menus through an intuitive
+        editor. Customize individual sectors, assign hotkeys
+        and configure functions with an interactive live preview.
+      </p>
+
+      <div class="feature-list">
+
+        <div class="feature-item">
+          <div class="feature-icon">+</div>
+          <div>
+            <h3>Flexible Menu & Sectors</h3>
+            <p>Create, duplicate and organize menus with 2–24 sectors each.</p>
+          </div>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-icon">⌘</div>
+          <div>
+            <h3>Independent Hotkeys</h3>
+            <p>Assign different hotkeys and keymaps for individual editors and working contexts.</p>
+          </div>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-icon">⚙</div>
+          <div>
+            <h3>Individual Sector Settings</h3>
+            <p>Configure each sector with an Operator, Property or Blender Menu.</p>
+          </div>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-icon">◉</div>
+          <div>
+            <h3>Interactive Live Preview</h3>
+            <p>Select sectors directly in the preview and edit their settings.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="visual">
+      <div class="image-slot" data-image-slot="menu-editor" data-image-label="Menu Editor">
+        <div class="slot-placeholder">
+          <strong>MENU EDITOR</strong>
+          <span>Preferences and Live Preview</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="number">01</div>
+  </div>
+</section>
+
+<!-- SUBMENU -->
+
+<section id="submenu">
+  <div class="inner submenu-inner">
+
+    <div class="submenu-heading">
+      <div>
+        <div class="eyebrow">02 — Core Feature</div>
+        <h2 class="title">
+          <span class="accent">Submenu</span> System
+        </h2>
+      </div>
+
+      <p class="desc">
+        Expand your radial menus with nested submenus.
+        Create them manually or automatically generate
+        submenu entries from existing Blender Menus.
+      </p>
+    </div>
+
+    <div class="submenu-grid">
+
+      <article class="submenu-card">
+        <div class="image-slot" data-image-slot="submenu-manual" data-image-label="Custom Submenu">
+          <div class="slot-placeholder">
+            <strong>CUSTOM SUBMENU</strong>
+            <span>Manual Submenu Creation</span>
+          </div>
+        </div>
+
+        <div class="submenu-content">
+          <div class="submenu-index">MODE 01</div>
+          <h3>Custom Submenus</h3>
+          <p>Turn any sector into a Parent Sector and create, organize and customize its Sub-sectors.</p>
+        </div>
+      </article>
+
+      <article class="submenu-card">
+        <div class="image-slot" data-image-slot="submenu-generate" data-image-label="Generate from Blender Menu">
+          <div class="slot-placeholder">
+            <strong>GENERATE FROM MENU</strong>
+            <span>Automatic Submenu Generation</span>
+          </div>
+        </div>
+
+        <div class="submenu-content">
+          <div class="submenu-index">MODE 02</div>
+          <h3>Generate from Blender Menu</h3>
+          <p>Automatically generate submenu entries from existing Blender Menus and their child functions.</p>
+        </div>
+      </article>
+
+    </div>
+
+    <div class="number">02</div>
+  </div>
+</section>
+
+<!-- APPEARANCE & EFFECTS -->
+
+<section id="appearance">
+  <div class="inner layout reverse">
+
+    <div class="visual">
+      <div class="image-slot" data-image-slot="appearance" data-image-label="Appearance and Effects">
+        <div class="slot-placeholder">
+          <strong>APPEARANCE & EFFECTS</strong>
+          <span>Custom Icons, Images and Visual Effects</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="copy">
+      <div class="eyebrow">03 — Core Feature</div>
+
+      <h2 class="title">
+        Appearance
+        <span class="accent">& Effects</span>
+      </h2>
+
+      <p class="desc">
+        Personalize your menus with custom icons, images,
+        colors and interactive visual effects.
+        Create a distinctive look for your workflow.
+      </p>
+
+      <div class="feature-list">
+
+        <div class="feature-item">
+          <div class="feature-icon">✦</div>
+          <div>
+            <h3>Custom Icons & Images</h3>
+            <p>Choose Blender built-in icons or assign custom images to individual sectors.</p>
+          </div>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-icon">◈</div>
+          <div>
+            <h3>Visual Effects</h3>
+            <p>Customize hover effects including Liquid Glass, Water Ripple, Border Glow and Pulse. Adjust effect colors and visual behavior to suit your menus.</p>
+            <p>External Python effect files can also be managed through the custom effects system.</p>
+            <div class="experimental-note">
+              EXPERIMENTAL — Custom Effect Install / Uninstall functionality is experimental and may not be fully stable.
+            </div>
+          </div>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-icon">◉</div>
+          <div>
+            <h3>Menu Appearance</h3>
+            <p>Adjust menu size, colors, labels and other visual settings to create your preferred interface.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="number">03</div>
+  </div>
+</section>
+
+<!-- IMPORT EXPORT -->
+
+<section id="import-export">
+  <div class="inner layout">
+
+    <div class="copy">
+      <div class="eyebrow">04 — Core Feature</div>
+
+      <h2 class="title">
+        Import
+        <span class="accent">& Export</span>
+      </h2>
+
+      <p class="desc">
+        Save, transfer and share your Circle Menu configurations
+        between Blender installations with simple JSON files.
+      </p>
+
+      <div class="feature-list">
+
+        <div class="feature-item">
+          <div class="feature-icon">↓</div>
+          <div>
+            <h3>Export Menus</h3>
+            <p>Export all menus or individual selected menus as JSON files.</p>
+          </div>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-icon">↑</div>
+          <div>
+            <h3>Import Configurations</h3>
+            <p>Import and append menu configurations without overwriting existing menus.</p>
+          </div>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-icon">✓</div>
+          <div>
+            <h3>Complete Settings</h3>
+            <p>Preserve sectors, hotkeys, keymaps, submenus, appearance and effects.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="visual">
+      <div class="image-slot" data-image-slot="import-export" data-image-label="Import and Export">
+        <div class="slot-placeholder">
+          <strong>IMPORT & EXPORT</strong>
+          <span>JSON Configuration Management</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="number">04</div>
+  </div>
+</section>
+
+<!-- THANK YOU -->
+
+<section class="thanks" id="thank-you">
+  <div class="inner">
+
+    <div class="eyebrow">
+      CIRCLE PIE MENU — PHATARIAN
+    </div>
+
+    <h2 class="thanks-title">
+      Your Tools.<br>
+      <span class="accent">Your Workflow.</span>
+    </h2>
+
+    <p class="thanks-desc">
+      Thank you for exploring Circle Pie Menu.
+      I hope it helps you build a faster, more flexible
+      and personalized Blender workflow.
+    </p>
+
+    <p class="feedback-note">
+      Have feedback, ideas or contributions?
+      Feel free to let me know. Your input helps me improve this add-on.
+    </p>
+
+    <div class="thanks-footer">
+      <span>© PHATARIAN</span>
+      <span>MADE FOR BLENDER ARTISTS</span>
+    </div>
+
+  </div>
+</section>
+
+<!-- NAVIGATION -->
+
+<nav class="dots" aria-label="Section navigation">
+  <a href="#hero" class="active" aria-label="Hero"></a>
+  <a href="#editor" aria-label="Menu Editor"></a>
+  <a href="#submenu" aria-label="Submenu System"></a>
+  <a href="#appearance" aria-label="Appearance and Effects"></a>
+  <a href="#import-export" aria-label="Import and Export"></a>
+  <a href="#thank-you" aria-label="Thank You"></a>
+</nav>
+
+</div>
+
+<script>
+(() => {
+  const page = document.getElementById('page');
+  const sections = [...page.querySelectorAll('section')];
+  const dots = [...document.querySelectorAll('.dots a')];
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+
+      const index = sections.indexOf(entry.target);
+
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('active', i === index);
+      });
+    });
+  }, {
+    root: page,
+    threshold: 0.45
+  });
+
+  sections.forEach(section => observer.observe(section));
+
+  dots.forEach(dot => {
+    dot.addEventListener('click', event => {
+      event.preventDefault();
+
+      const target = document.querySelector(dot.getAttribute('href'));
+
+      if (target) {
+        target.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start'
+        });
+      }
+    });
+  });
+})();
+</script>
+
+<script src="../core/product-bridge.js"></script>
+</body>
+</html>
