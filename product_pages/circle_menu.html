@@ -4,25 +4,35 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0D0B12">
+<meta name="theme-color" content="#050607">
 <meta name="description" content="Circle Pie Menu — A fully customizable radial menu for Blender by Phatarian.">
 <title>Circle Pie Menu — Phatarian</title>
 
 <style>
 :root{
-  --bg:#0D0B12;
-  --surface:#191522;
-  --surface2:#211B2D;
-  --border:rgba(255,255,255,.09);
-  --text:#F2EFF8;
-  --muted:#91899D;
-  --accent:#B69AFF;
-  --accent-light:#D8C9FF;
-  --accent-dim:rgba(182,154,255,.12);
-  --accent-border:rgba(182,154,255,.3);
+  --bg:#050607;
+  --surface:#101416;
+  --surface2:#191F20;
+  --graphite:#252B2C;
+
+  --border:rgba(220,235,230,.12);
+  --text:#E5EAE8;
+  --muted:#929D9A;
+
+  --accent:#B6FF00;
+  --accent-light:#D5FF75;
+  --accent-dim:rgba(182,255,0,.09);
+  --accent-border:rgba(182,255,0,.32);
+
+  --amber:rgba(255,177,91,.85);
+  --cyan:rgba(102,235,255,.8);
 }
 
-*{margin:0;padding:0;box-sizing:border-box}
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
 
 html,body{
   width:100%;
@@ -32,7 +42,21 @@ html,body{
   font-family:Inter,"Segoe UI",Arial,sans-serif;
 }
 
-body{overflow:hidden}
+body{
+  overflow:hidden;
+}
+
+/* SVG FILTER DEFINITIONS */
+
+.svg-filters{
+  position:absolute;
+  width:0;
+  height:0;
+  overflow:hidden;
+  pointer-events:none;
+}
+
+/* PAGE */
 
 #page{
   width:100%;
@@ -41,11 +65,39 @@ body{overflow:hidden}
   scroll-snap-type:y mandatory;
   scrollbar-width:none;
   position:relative;
-  background:radial-gradient(ellipse at 50% 50%,#171020 0%,#0D0B12 75%);
+
+  background:
+    radial-gradient(
+      ellipse at 50% 45%,
+      rgba(42,53,49,.24),
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse at 10% 10%,
+      rgba(182,255,0,.045),
+      transparent 38%
+    ),
+    radial-gradient(
+      ellipse at 90% 85%,
+      rgba(80,115,110,.09),
+      transparent 42%
+    ),
+    linear-gradient(
+      145deg,
+      #111516 0%,
+      #080B0C 40%,
+      #030404 100%
+    );
+
   overscroll-behavior-y:contain;
   -webkit-overflow-scrolling:touch;
 }
-#page::-webkit-scrollbar{display:none}
+
+#page::-webkit-scrollbar{
+  display:none;
+}
+
+/* AMBIENT BACKGROUND */
 
 #page:before{
   content:"";
@@ -53,9 +105,43 @@ body{overflow:hidden}
   inset:0;
   pointer-events:none;
   z-index:20;
+
   background:
-    radial-gradient(circle at 85% 15%,rgba(119,75,180,.12),transparent 35%),
-    radial-gradient(circle at 10% 85%,rgba(86,54,130,.09),transparent 35%);
+    radial-gradient(
+      ellipse at 50% 0%,
+      rgba(255,255,255,.045),
+      transparent 48%
+    ),
+    radial-gradient(
+      circle at 85% 15%,
+      rgba(182,255,0,.055),
+      transparent 32%
+    ),
+    radial-gradient(
+      circle at 5% 90%,
+      rgba(90,120,112,.09),
+      transparent 38%
+    ),
+    linear-gradient(
+      180deg,
+      transparent 60%,
+      rgba(0,0,0,.4)
+    );
+}
+
+#page:after{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:21;
+
+  background:
+    radial-gradient(
+      ellipse at center,
+      transparent 42%,
+      rgba(0,0,0,.48) 100%
+    );
 }
 
 .noise{
@@ -63,11 +149,12 @@ body{overflow:hidden}
   inset:0;
   pointer-events:none;
   z-index:30;
-  opacity:.025;
+  opacity:.028;
+
   background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
 }
 
-/* SECTION GLASS + CHROMATIC BORDER */
+/* SECTION */
 
 section{
   position:relative;
@@ -76,14 +163,19 @@ section{
   height:100%;
   min-height:100%;
   overflow:hidden;
+
   scroll-snap-align:start;
   scroll-snap-stop:always;
+
   display:flex;
   align-items:center;
   justify-content:center;
+
   padding:2.5% 3.5%;
   z-index:1;
 }
+
+/* LIQUID GLASS SURFACE */
 
 section:before{
   content:"";
@@ -91,18 +183,72 @@ section:before{
   inset:1.5% 2%;
   z-index:-2;
   pointer-events:none;
-  border-radius:20px;
+  border-radius:22px;
+
   background:
-    radial-gradient(ellipse at 15% 0%,rgba(182,154,255,.10),transparent 42%),
-    radial-gradient(ellipse at 90% 100%,rgba(91,171,255,.07),transparent 42%),
-    linear-gradient(135deg,rgba(255,255,255,.055),rgba(255,255,255,.012) 45%,rgba(255,255,255,.025));
-  border:1px solid rgba(255,255,255,.055);
-  backdrop-filter:blur(22px) saturate(135%);
-  -webkit-backdrop-filter:blur(22px) saturate(135%);
+    radial-gradient(
+      ellipse at 12% 0%,
+      rgba(255,255,255,.105),
+      transparent 38%
+    ),
+    radial-gradient(
+      ellipse at 88% 100%,
+      rgba(182,255,0,.045),
+      transparent 42%
+    ),
+    radial-gradient(
+      ellipse at 50% 50%,
+      rgba(255,255,255,.018),
+      transparent 75%
+    ),
+    linear-gradient(
+      135deg,
+      rgba(35,43,42,.53),
+      rgba(11,15,15,.66) 45%,
+      rgba(20,26,25,.48)
+    );
+
+  border:1px solid rgba(255,255,255,.065);
+
+  backdrop-filter:blur(28px) saturate(155%);
+  -webkit-backdrop-filter:blur(28px) saturate(155%);
+
   box-shadow:
-    0 20px 80px rgba(0,0,0,.18),
-    inset 0 1px 0 rgba(255,255,255,.045);
+    0 30px 100px rgba(0,0,0,.48),
+    0 8px 28px rgba(0,0,0,.25),
+    inset 0 1px 0 rgba(255,255,255,.12),
+    inset 0 -1px 0 rgba(255,255,255,.025),
+    inset 1px 0 0 rgba(255,255,255,.035),
+    inset -1px 0 0 rgba(255,255,255,.025);
 }
+
+/* OPTICAL DISTORTION LAYER */
+
+section .glass-distortion{
+  position:absolute;
+  inset:1.5% 2%;
+  z-index:-1;
+  pointer-events:none;
+  border-radius:22px;
+  overflow:hidden;
+
+  background:
+    radial-gradient(
+      ellipse at 20% 10%,
+      rgba(255,255,255,.045),
+      transparent 40%
+    ),
+    radial-gradient(
+      ellipse at 80% 90%,
+      rgba(182,255,0,.025),
+      transparent 45%
+    );
+
+  filter:url(#liquid-distortion);
+  opacity:.8;
+}
+
+/* FRESNEL + CHROMATIC BORDER */
 
 section:after{
   content:"";
@@ -110,23 +256,57 @@ section:after{
   inset:1.5% 2%;
   z-index:-1;
   pointer-events:none;
-  border-radius:20px;
-  padding:1px;
-  background:linear-gradient(
-    125deg,
-    rgba(100,220,255,.38),
-    rgba(182,154,255,.52) 28%,
-    rgba(255,255,255,.07) 48%,
-    rgba(255,130,190,.30) 72%,
-    rgba(100,220,255,.28)
-  );
+  border-radius:22px;
+  padding:1.2px;
+
+  background:
+    linear-gradient(
+      125deg,
+      rgba(255,255,255,.75) 0%,
+      rgba(102,235,255,.65) 9%,
+      rgba(182,255,0,.30) 22%,
+      rgba(255,255,255,.08) 42%,
+      rgba(255,255,255,.025) 53%,
+      rgba(255,177,91,.58) 76%,
+      rgba(255,225,175,.72) 90%,
+      rgba(102,235,255,.35) 100%
+    );
+
   -webkit-mask:
     linear-gradient(#fff 0 0) content-box,
     linear-gradient(#fff 0 0);
+
   -webkit-mask-composite:xor;
   mask-composite:exclude;
-  opacity:.55;
+
+  opacity:.85;
+
+  filter:
+    drop-shadow(1px 0 2px rgba(102,235,255,.3))
+    drop-shadow(-1px 0 2px rgba(255,177,91,.3));
 }
+
+/* INNER REFLECTION */
+
+.inner:before{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  z-index:-1;
+  border-radius:20px;
+
+  background:
+    radial-gradient(
+      ellipse at 50% -10%,
+      rgba(255,255,255,.055),
+      transparent 40%
+    );
+
+  opacity:.8;
+}
+
+/* INNER */
 
 .inner{
   width:100%;
@@ -138,10 +318,13 @@ section:after{
   z-index:2;
 }
 
+/* EYEBROW */
+
 .eyebrow{
   display:flex;
   align-items:center;
   gap:10px;
+
   color:var(--accent);
   font-size:10px;
   font-weight:800;
@@ -149,14 +332,16 @@ section:after{
   text-transform:uppercase;
   margin-bottom:12px;
 }
+
 .eyebrow:before{
   content:"";
   width:22px;
   height:1px;
   background:var(--accent);
+  box-shadow:0 0 9px rgba(182,255,0,.5);
 }
 
-/* TITLE SIZES */
+/* TYPOGRAPHY */
 
 .title{
   font-size:clamp(42px,5.2vw,76px);
@@ -165,7 +350,10 @@ section:after{
   font-weight:800;
 }
 
-.accent{color:var(--accent)}
+.accent{
+  color:var(--accent);
+  text-shadow:0 0 28px rgba(182,255,0,.12);
+}
 
 .desc{
   color:var(--muted);
@@ -175,6 +363,8 @@ section:after{
   margin-top:14px;
 }
 
+/* HERO */
+
 .hero{
   display:grid;
   grid-template-columns:.68fr 1.32fr;
@@ -183,22 +373,32 @@ section:after{
   height:100%;
 }
 
-.hero-copy,.copy{position:relative;z-index:2}
+.hero-copy,.copy{
+  position:relative;
+  z-index:2;
+}
 
 .hero-label{
   display:inline-flex;
   align-items:center;
   gap:8px;
+
   color:var(--accent);
   background:var(--accent-dim);
   border:1px solid var(--accent-border);
+
   padding:6px 11px;
-  border-radius:3px;
+  border-radius:4px;
+
   font-size:10px;
   font-weight:800;
   letter-spacing:.15em;
   text-transform:uppercase;
   margin-bottom:18px;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.06),
+    0 0 18px rgba(182,255,0,.035);
 }
 
 .hero-label span{
@@ -206,7 +406,10 @@ section:after{
   height:6px;
   border-radius:50%;
   background:var(--accent);
-  box-shadow:0 0 12px var(--accent);
+
+  box-shadow:
+    0 0 8px var(--accent),
+    0 0 18px rgba(182,255,0,.6);
 }
 
 .hero-title{
@@ -215,7 +418,10 @@ section:after{
   letter-spacing:-.065em;
   font-weight:800;
 }
-.hero-title span{display:block}
+
+.hero-title span{
+  display:block;
+}
 
 .hero-desc{
   max-width:410px;
@@ -230,13 +436,17 @@ section:after{
   bottom:0;
   left:0;
   right:0;
+
   display:flex;
   justify-content:space-between;
-  color:rgba(255,255,255,.35);
+
+  color:rgba(220,235,230,.38);
   font-size:9px;
   letter-spacing:.16em;
   text-transform:uppercase;
 }
+
+/* LAYOUT */
 
 .layout{
   display:grid;
@@ -245,7 +455,12 @@ section:after{
   gap:3.5%;
   height:100%;
 }
-.layout.reverse{grid-template-columns:1.32fr .68fr}
+
+.layout.reverse{
+  grid-template-columns:1.32fr .68fr;
+}
+
+/* VISUAL */
 
 .visual{
   width:100%;
@@ -260,6 +475,7 @@ section:after{
   position:relative;
   width:100%;
   height:100%;
+
   display:flex;
   align-items:center;
   justify-content:center;
@@ -271,43 +487,77 @@ section:after{
   display:flex;
   align-items:center;
   justify-content:center;
+
   width:100%;
   max-width:100%;
   max-height:84vh;
   overflow:hidden;
-  border:1px solid var(--accent-border);
-  border-radius:8px;
-  background:rgba(25,21,34,.8);
-  box-shadow:0 0 22px rgba(182,154,255,.09),0 24px 64px rgba(0,0,0,.5);
+
+  border:1px solid rgba(182,255,0,.25);
+  border-radius:10px;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(30,37,36,.8),
+      rgba(8,11,11,.9)
+    );
+
+  box-shadow:
+    0 0 22px rgba(182,255,0,.045),
+    0 24px 64px rgba(0,0,0,.55),
+    inset 0 1px 0 rgba(255,255,255,.08);
 }
 
-.image-frame img,.image-slot img{
+.image-frame img,
+.image-slot img{
   display:block;
   width:100%;
   height:auto;
   max-width:100%;
   max-height:84vh;
   object-fit:contain;
-  border-radius:7px;
-  border:1px solid rgba(182,154,255,.2);
-  box-shadow:0 20px 55px rgba(0,0,0,.45);
+
+  border-radius:8px;
+  border:1px solid rgba(255,255,255,.09);
+
+  box-shadow:0 20px 55px rgba(0,0,0,.5);
 }
 
 .slot-placeholder{
   width:100%;
   max-width:960px;
   aspect-ratio:16/10;
+
   display:flex;
   align-items:center;
   justify-content:center;
   flex-direction:column;
   gap:8px;
+
   padding:20px;
   text-align:center;
-  color:rgba(255,255,255,.4);
-  background:linear-gradient(145deg,#211B2D,#120F19);
-  border:1px dashed var(--accent-border);
-  border-radius:8px;
+
+  color:rgba(220,235,230,.4);
+
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      rgba(182,255,0,.055),
+      transparent 60%
+    ),
+    linear-gradient(
+      145deg,
+      rgba(37,45,43,.7),
+      rgba(10,14,14,.85)
+    );
+
+  border:1px dashed rgba(182,255,0,.28);
+  border-radius:10px;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.07),
+    0 20px 55px rgba(0,0,0,.3);
 }
 
 .slot-placeholder strong{
@@ -315,7 +565,12 @@ section:after{
   font-size:11px;
   letter-spacing:.12em;
 }
-.slot-placeholder span{font-size:10px}
+
+.slot-placeholder span{
+  font-size:10px;
+}
+
+/* FEATURES */
 
 .feature-list{
   display:flex;
@@ -334,20 +589,28 @@ section:after{
 .feature-icon{
   width:26px;
   height:26px;
+
   display:flex;
   align-items:center;
   justify-content:center;
+
   color:var(--accent);
   background:var(--accent-dim);
   border:1px solid var(--accent-border);
-  border-radius:4px;
+  border-radius:5px;
+
   font-size:11px;
   font-weight:800;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.07),
+    0 0 12px rgba(182,255,0,.025);
 }
 
 .feature-item h3{
   font-size:13px;
   margin-bottom:3px;
+  color:#E3EAE6;
 }
 
 .feature-item p{
@@ -359,23 +622,28 @@ section:after{
 .experimental-note{
   margin-top:7px;
   padding:8px 10px;
-  border-left:2px solid rgba(255,190,120,.65);
-  background:rgba(255,190,120,.055);
-  color:rgba(255,210,165,.78);
+
+  border-left:2px solid rgba(255,177,91,.8);
+  background:rgba(255,177,91,.065);
+
+  color:rgba(255,210,165,.82);
   font-size:10px;
   line-height:1.5;
-  border-radius:0 4px 4px 0;
+
+  border-radius:0 5px 5px 0;
 }
 
 .number{
   position:absolute;
   right:0;
   top:-6px;
-  color:rgba(255,255,255,.045);
+
+  color:rgba(220,235,230,.045);
   font-size:88px;
   font-weight:800;
   letter-spacing:-.08em;
   line-height:1;
+
   pointer-events:none;
 }
 
@@ -413,11 +681,23 @@ section:after{
   flex-direction:column;
   min-width:0;
   padding:12px;
-  background:rgba(255,255,255,.025);
-  border:1px solid var(--border);
-  border-radius:7px;
-  backdrop-filter:blur(10px);
-  -webkit-backdrop-filter:blur(10px);
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255,255,255,.045),
+      rgba(255,255,255,.012)
+    );
+
+  border:1px solid rgba(220,235,230,.09);
+  border-radius:9px;
+
+  backdrop-filter:blur(16px) saturate(140%);
+  -webkit-backdrop-filter:blur(16px) saturate(140%);
+
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.065),
+    0 15px 35px rgba(0,0,0,.2);
 }
 
 .submenu-card .image-slot{
@@ -436,7 +716,9 @@ section:after{
   aspect-ratio:16/10;
 }
 
-.submenu-content{padding:12px 4px 2px}
+.submenu-content{
+  padding:12px 4px 2px;
+}
 
 .submenu-index{
   color:var(--accent);
@@ -469,11 +751,22 @@ section:after{
 
 .appearance-item{
   padding:12px;
-  background:rgba(255,255,255,.025);
-  border:1px solid var(--border);
-  border-radius:6px;
-  backdrop-filter:blur(10px);
-  -webkit-backdrop-filter:blur(10px);
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255,255,255,.045),
+      rgba(255,255,255,.012)
+    );
+
+  border:1px solid rgba(220,235,230,.09);
+  border-radius:7px;
+
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.05);
 }
 
 .appearance-item strong{
@@ -493,12 +786,52 @@ section:after{
 .io-panel{
   width:min(540px,95%);
   padding:28px;
-  background:linear-gradient(145deg,rgba(33,27,45,.78),rgba(18,15,25,.68));
-  border:1px solid var(--accent-border);
-  border-radius:10px;
-  box-shadow:0 30px 90px rgba(0,0,0,.5);
-  backdrop-filter:blur(18px) saturate(140%);
-  -webkit-backdrop-filter:blur(18px) saturate(140%);
+
+  background:
+    radial-gradient(
+      ellipse at 10% 0%,
+      rgba(182,255,0,.075),
+      transparent 50%
+    ),
+    linear-gradient(
+      145deg,
+      rgba(37,45,43,.78),
+      rgba(9,13,13,.78)
+    );
+
+  border:1px solid rgba(182,255,0,.3);
+  border-radius:12px;
+
+  box-shadow:
+    0 30px 90px rgba(0,0,0,.58),
+    0 0 28px rgba(182,255,0,.035),
+    inset 0 1px 0 rgba(255,255,255,.12),
+    inset 0 -1px 0 rgba(255,255,255,.025);
+
+  backdrop-filter:blur(24px) saturate(155%);
+  -webkit-backdrop-filter:blur(24px) saturate(155%);
+
+  position:relative;
+  overflow:hidden;
+}
+
+.io-panel:before{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  border-radius:inherit;
+
+  background:
+    linear-gradient(
+      120deg,
+      rgba(255,255,255,.12),
+      transparent 25%,
+      transparent 70%,
+      rgba(255,177,91,.08)
+    );
+
+  opacity:.8;
 }
 
 .io-top{
@@ -508,6 +841,7 @@ section:after{
   padding-bottom:20px;
   border-bottom:1px solid var(--border);
   font-size:15px;
+  position:relative;
 }
 
 .io-status{
@@ -521,12 +855,17 @@ section:after{
   justify-content:space-between;
   align-items:center;
   padding:16px 0;
+
   border-bottom:1px solid var(--border);
   color:var(--muted);
   font-size:12px;
+
+  position:relative;
 }
 
-.io-row:last-child{border:0}
+.io-row:last-child{
+  border:0;
+}
 
 .io-row strong{
   color:var(--accent-light);
@@ -538,23 +877,29 @@ section:after{
   grid-template-columns:1fr 1fr;
   gap:10px;
   margin-top:20px;
+  position:relative;
 }
 
 .io-button{
   padding:13px;
   text-align:center;
+
   border:1px solid var(--accent-border);
-  border-radius:5px;
+  border-radius:6px;
+
   color:var(--accent-light);
   background:var(--accent-dim);
+
   font-size:11px;
   font-weight:800;
   letter-spacing:.08em;
 }
 
-/* END */
+/* THANK YOU */
 
-.thanks{text-align:center}
+.thanks{
+  text-align:center;
+}
 
 .thanks .inner{
   display:flex;
@@ -563,7 +908,9 @@ section:after{
   justify-content:center;
 }
 
-.thanks .eyebrow{justify-content:center}
+.thanks .eyebrow{
+  justify-content:center;
+}
 
 .thanks-title{
   max-width:1000px;
@@ -573,17 +920,10 @@ section:after{
   font-weight:800;
 }
 
-.thanks-desc{
-  max-width:480px;
-  margin-top:20px;
-  color:var(--muted);
-  font-size:14px;
-  line-height:1.7;
-}
-
 .feedback-note{
   max-width:500px;
-  margin-top:16px;
+  margin-top:24px;
+
   color:var(--accent-light);
   font-size:12px;
   line-height:1.7;
@@ -594,11 +934,14 @@ section:after{
   bottom:0;
   left:0;
   right:0;
+
   display:flex;
   justify-content:space-between;
+
   padding-top:14px;
   border-top:1px solid var(--border);
-  color:rgba(255,255,255,.35);
+
+  color:rgba(220,235,230,.35);
   font-size:10px;
   letter-spacing:.08em;
 }
@@ -611,6 +954,7 @@ section:after{
   right:14px;
   top:50%;
   transform:translateY(-50%);
+
   display:flex;
   flex-direction:column;
   gap:10px;
@@ -620,7 +964,8 @@ section:after{
   width:6px;
   height:6px;
   border-radius:50%;
-  background:rgba(255,255,255,.22);
+
+  background:rgba(255,255,255,.25);
   transition:all .25s ease;
 }
 
@@ -628,12 +973,16 @@ section:after{
   height:20px;
   border-radius:5px;
   background:var(--accent);
-  box-shadow:0 0 10px rgba(182,154,255,.4);
+
+  box-shadow:
+    0 0 8px rgba(182,255,0,.6),
+    0 0 18px rgba(182,255,0,.25);
 }
 
 /* RESPONSIVE */
 
 @media(max-width:860px){
+
   section{
     padding:4% 5%;
     height:auto;
@@ -641,7 +990,8 @@ section:after{
   }
 
   section:before,
-  section:after{
+  section:after,
+  section .glass-distortion{
     inset:10px 12px;
     border-radius:15px;
   }
@@ -651,13 +1001,17 @@ section:after{
     max-height:none;
   }
 
-  .hero,.layout,.layout.reverse{
+  .hero,
+  .layout,
+  .layout.reverse{
     grid-template-columns:1fr;
     gap:16px;
     align-content:center;
   }
 
-  .hero-copy{text-align:center}
+  .hero-copy{
+    text-align:center;
+  }
 
   .hero-copy .hero-label{
     justify-content:center;
@@ -668,9 +1022,13 @@ section:after{
     margin-right:auto;
   }
 
-  .hero-bottom{bottom:0}
+  .hero-bottom{
+    bottom:0;
+  }
 
-  .image-slot img,.image-frame,.image-frame img{
+  .image-slot img,
+  .image-frame,
+  .image-frame img{
     max-height:38vh;
     width:auto;
   }
@@ -680,7 +1038,9 @@ section:after{
     margin-top:14px;
   }
 
-  .feature-item p{font-size:10.5px}
+  .feature-item p{
+    font-size:10.5px;
+  }
 
   .title{
     font-size:clamp(36px,8vw,56px);
@@ -702,32 +1062,49 @@ section:after{
     margin-bottom:12px;
   }
 
-  .submenu-grid{gap:10px}
+  .submenu-grid{
+    gap:10px;
+  }
 
-  .submenu-card h3{font-size:15px}
+  .submenu-card h3{
+    font-size:15px;
+  }
 
   .submenu-card p{
     font-size:10.5px;
     min-height:0;
   }
 
-  .submenu-card .image-slot img{max-height:28vh}
+  .submenu-card .image-slot img{
+    max-height:28vh;
+  }
 
-  .appearance-grid{grid-template-columns:1fr}
+  .appearance-grid{
+    grid-template-columns:1fr;
+  }
 
   .thanks-title{
     font-size:clamp(44px,9vw,64px);
   }
 
-  .number{font-size:60px}
+  .number{
+    font-size:60px;
+  }
 }
 
 @media(max-width:480px){
-  #page{scroll-snap-type:y proximity}
 
-  section{padding:30px 6%}
+  #page{
+    scroll-snap-type:y proximity;
+  }
 
-  .hero{padding-bottom:30px}
+  section{
+    padding:30px 6%;
+  }
+
+  .hero{
+    padding-bottom:30px;
+  }
 
   .hero-title{
     font-size:clamp(44px,12vw,60px);
@@ -741,9 +1118,14 @@ section:after{
     font-size:clamp(40px,10vw,52px);
   }
 
-  .layout,.layout.reverse{gap:12px}
+  .layout,
+  .layout.reverse{
+    gap:12px;
+  }
 
-  .submenu-grid{grid-template-columns:1fr}
+  .submenu-grid{
+    grid-template-columns:1fr;
+  }
 
   .submenu-card{
     display:grid;
@@ -752,29 +1134,124 @@ section:after{
     gap:10px;
   }
 
-  .submenu-content{padding:4px}
+  .submenu-content{
+    padding:4px;
+  }
 
-  .submenu-card .image-slot img{max-height:24vh}
+  .submenu-card .image-slot img{
+    max-height:24vh;
+  }
 
-  .dots{right:8px}
+  .dots{
+    right:8px;
+  }
 
-  .thanks-desc{font-size:12px}
+  .thanks-desc{
+    font-size:12px;
+  }
 
-  .io-panel{padding:20px}
+  .io-panel{
+    padding:20px;
+  }
+}
+
+/* REDUCED MOTION */
+
+@media(prefers-reduced-motion:reduce){
+
+  *,
+  *:before,
+  *:after{
+    scroll-behavior:auto!important;
+    transition:none!important;
+    animation:none!important;
+  }
 }
 </style>
 </head>
 
 <body>
+
+<!-- SVG FILTERS -->
+
+<svg class="svg-filters"
+     xmlns="http://www.w3.org/2000/svg"
+     aria-hidden="true">
+
+  <defs>
+
+    <filter id="liquid-distortion"
+            x="-10%"
+            y="-10%"
+            width="120%"
+            height="120%"
+            color-interpolation-filters="sRGB">
+
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.012 0.018"
+        numOctaves="2"
+        seed="8"
+        result="noise"/>
+
+      <feGaussianBlur
+        in="noise"
+        stdDeviation="1.2"
+        result="softNoise"/>
+
+      <feDisplacementMap
+        in="SourceGraphic"
+        in2="softNoise"
+        scale="16"
+        xChannelSelector="R"
+        yChannelSelector="G"/>
+
+    </filter>
+
+    <filter id="fresnel-highlight"
+            x="-20%"
+            y="-20%"
+            width="140%"
+            height="140%">
+
+      <feGaussianBlur
+        stdDeviation="5"
+        result="blur"/>
+
+      <feComposite
+        in="blur"
+        in2="SourceGraphic"
+        operator="in"
+        result="highlight"/>
+
+      <feMerge>
+        <feMergeNode in="highlight"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+
+    </filter>
+
+  </defs>
+</svg>
+
 <div id="page">
+
 <div class="noise"></div>
 
 <!-- HERO -->
 
 <section id="hero">
+
+  <div class="glass-distortion"></div>
+
   <div class="inner hero">
+
     <div class="hero-copy">
-      <div class="hero-label"><span></span>Blender Add-on</div>
+
+      <div class="hero-label">
+        <span></span>
+        Blender Add-on
+      </div>
 
       <h1 class="hero-title">
         Circle
@@ -786,31 +1263,42 @@ section:after{
         Access your favorite tools faster with flexible hotkeys,
         nested submenus and customizable visual effects.
       </p>
+
     </div>
 
     <div class="visual">
-      <div class="image-slot" data-image-slot="hero" data-image-label="Circle Pie Menu — Hero">
+
+      <div class="image-slot"
+           data-image-slot="hero"
+           data-image-label="Circle Pie Menu — Hero">
+
         <div class="slot-placeholder">
           <strong>HERO IMAGE</strong>
           <span>Circle Pie Menu Preview</span>
         </div>
+
       </div>
+
     </div>
 
     <div class="hero-bottom">
       <span>PHATARIAN — BLENDER ADD-ON</span>
       <span>01 / 06</span>
     </div>
+
   </div>
+
 </section>
 
 <!-- MENU EDITOR -->
 
 <section id="editor">
+
+  <div class="glass-distortion"></div>
+
   <div class="inner layout">
 
     <div class="copy">
-      <div class="eyebrow">01 — Core Feature</div>
 
       <h2 class="title">
         Menu
@@ -858,32 +1346,46 @@ section:after{
         </div>
 
       </div>
+
     </div>
 
     <div class="visual">
-      <div class="image-slot" data-image-slot="menu-editor" data-image-label="Menu Editor">
+
+      <div class="image-slot"
+           data-image-slot="menu-editor"
+           data-image-label="Menu Editor">
+
         <div class="slot-placeholder">
           <strong>MENU EDITOR</strong>
           <span>Preferences and Live Preview</span>
         </div>
+
       </div>
+
     </div>
 
     <div class="number">01</div>
+
   </div>
+
 </section>
 
 <!-- SUBMENU -->
 
 <section id="submenu">
+
+  <div class="glass-distortion"></div>
+
   <div class="inner submenu-inner">
 
     <div class="submenu-heading">
+
       <div>
-        <div class="eyebrow">02 — Core Feature</div>
+
         <h2 class="title">
           <span class="accent">Submenu</span> System
         </h2>
+
       </div>
 
       <p class="desc">
@@ -891,62 +1393,99 @@ section:after{
         Create them manually or automatically generate
         submenu entries from existing Blender Menus.
       </p>
+
     </div>
 
     <div class="submenu-grid">
 
       <article class="submenu-card">
-        <div class="image-slot" data-image-slot="submenu-manual" data-image-label="Custom Submenu">
+
+        <div class="image-slot"
+             data-image-slot="submenu-manual"
+             data-image-label="Custom Submenu">
+
           <div class="slot-placeholder">
             <strong>CUSTOM SUBMENU</strong>
             <span>Manual Submenu Creation</span>
           </div>
+
         </div>
 
         <div class="submenu-content">
+
           <div class="submenu-index">MODE 01</div>
+
           <h3>Custom Submenus</h3>
-          <p>Turn any sector into a Parent Sector and create, organize and customize its Sub-sectors.</p>
+
+          <p>
+            Turn any sector into a Parent Sector and create,
+            organize and customize its Sub-sectors.
+          </p>
+
         </div>
+
       </article>
 
       <article class="submenu-card">
-        <div class="image-slot" data-image-slot="submenu-generate" data-image-label="Generate from Blender Menu">
+
+        <div class="image-slot"
+             data-image-slot="submenu-generate"
+             data-image-label="Generate from Blender Menu">
+
           <div class="slot-placeholder">
             <strong>GENERATE FROM MENU</strong>
             <span>Automatic Submenu Generation</span>
           </div>
+
         </div>
 
         <div class="submenu-content">
+
           <div class="submenu-index">MODE 02</div>
+
           <h3>Generate from Blender Menu</h3>
-          <p>Automatically generate submenu entries from existing Blender Menus and their child functions.</p>
+
+          <p>
+            Automatically generate submenu entries from existing
+            Blender Menus and their child functions.
+          </p>
+
         </div>
+
       </article>
 
     </div>
 
     <div class="number">02</div>
+
   </div>
+
 </section>
 
 <!-- APPEARANCE & EFFECTS -->
 
 <section id="appearance">
+
+  <div class="glass-distortion"></div>
+
   <div class="inner layout reverse">
 
     <div class="visual">
-      <div class="image-slot" data-image-slot="appearance" data-image-label="Appearance and Effects">
+
+      <div class="image-slot"
+           data-image-slot="appearance"
+           data-image-label="Appearance and Effects">
+
         <div class="slot-placeholder">
           <strong>APPEARANCE & EFFECTS</strong>
           <span>Custom Icons, Images and Visual Effects</span>
         </div>
+
       </div>
+
     </div>
 
     <div class="copy">
-      <div class="eyebrow">03 — Core Feature</div>
 
       <h2 class="title">
         Appearance
@@ -962,47 +1501,80 @@ section:after{
       <div class="feature-list">
 
         <div class="feature-item">
+
           <div class="feature-icon">✦</div>
+
           <div>
             <h3>Custom Icons & Images</h3>
-            <p>Choose Blender built-in icons or assign custom images to individual sectors.</p>
+            <p>
+              Choose Blender built-in icons or assign custom
+              images to individual sectors.
+            </p>
           </div>
+
         </div>
 
         <div class="feature-item">
+
           <div class="feature-icon">◈</div>
+
           <div>
+
             <h3>Visual Effects</h3>
-            <p>Customize hover effects including Liquid Glass, Water Ripple, Border Glow and Pulse. Adjust effect colors and visual behavior to suit your menus.</p>
-            <p>External Python effect files can also be managed through the custom effects system.</p>
+
+            <p>
+              Customize hover effects including Liquid Glass,
+              Water Ripple, Border Glow and Pulse. Adjust effect
+              colors and visual behavior to suit your menus.
+            </p>
+
+            <p>
+              External Python effect files can also be managed
+              through the custom effects system.
+            </p>
+
             <div class="experimental-note">
-              EXPERIMENTAL — Custom Effect Install / Uninstall functionality is experimental and may not be fully stable.
+              EXPERIMENTAL — Custom Effect Install / Uninstall
+              functionality is experimental and may not be fully stable.
             </div>
+
           </div>
+
         </div>
 
         <div class="feature-item">
+
           <div class="feature-icon">◉</div>
+
           <div>
             <h3>Menu Appearance</h3>
-            <p>Adjust menu size, colors, labels and other visual settings to create your preferred interface.</p>
+            <p>
+              Adjust menu size, colors, labels and other visual
+              settings to create your preferred interface.
+            </p>
           </div>
+
         </div>
 
       </div>
+
     </div>
 
     <div class="number">03</div>
+
   </div>
+
 </section>
 
 <!-- IMPORT EXPORT -->
 
 <section id="import-export">
+
+  <div class="glass-distortion"></div>
+
   <div class="inner layout">
 
     <div class="copy">
-      <div class="eyebrow">04 — Core Feature</div>
 
       <h2 class="title">
         Import
@@ -1041,40 +1613,42 @@ section:after{
         </div>
 
       </div>
+
     </div>
 
     <div class="visual">
-      <div class="image-slot" data-image-slot="import-export" data-image-label="Import and Export">
+
+      <div class="image-slot"
+           data-image-slot="import-export"
+           data-image-label="Import and Export">
+
         <div class="slot-placeholder">
           <strong>IMPORT & EXPORT</strong>
           <span>JSON Configuration Management</span>
         </div>
+
       </div>
+
     </div>
 
     <div class="number">04</div>
+
   </div>
+
 </section>
 
 <!-- THANK YOU -->
 
 <section class="thanks" id="thank-you">
-  <div class="inner">
 
-    <div class="eyebrow">
-      CIRCLE PIE MENU — PHATARIAN
-    </div>
+  <div class="glass-distortion"></div>
+
+  <div class="inner">
 
     <h2 class="thanks-title">
       Your Tools.<br>
       <span class="accent">Your Workflow.</span>
     </h2>
-
-    <p class="thanks-desc">
-      Thank you for exploring Circle Pie Menu.
-      I hope it helps you build a faster, more flexible
-      and personalized Blender workflow.
-    </p>
 
     <p class="feedback-note">
       Have feedback, ideas or contributions?
@@ -1087,29 +1661,35 @@ section:after{
     </div>
 
   </div>
+
 </section>
 
 <!-- NAVIGATION -->
 
 <nav class="dots" aria-label="Section navigation">
+
   <a href="#hero" class="active" aria-label="Hero"></a>
   <a href="#editor" aria-label="Menu Editor"></a>
   <a href="#submenu" aria-label="Submenu System"></a>
   <a href="#appearance" aria-label="Appearance and Effects"></a>
   <a href="#import-export" aria-label="Import and Export"></a>
   <a href="#thank-you" aria-label="Thank You"></a>
+
 </nav>
 
 </div>
 
 <script>
 (() => {
+
   const page = document.getElementById('page');
   const sections = [...page.querySelectorAll('section')];
   const dots = [...document.querySelectorAll('.dots a')];
 
   const observer = new IntersectionObserver(entries => {
+
     entries.forEach(entry => {
+
       if (!entry.isIntersecting) return;
 
       const index = sections.indexOf(entry.target);
@@ -1117,7 +1697,9 @@ section:after{
       dots.forEach((dot, i) => {
         dot.classList.toggle('active', i === index);
       });
+
     });
+
   }, {
     root: page,
     threshold: 0.45
@@ -1126,22 +1708,32 @@ section:after{
   sections.forEach(section => observer.observe(section));
 
   dots.forEach(dot => {
+
     dot.addEventListener('click', event => {
+
       event.preventDefault();
 
-      const target = document.querySelector(dot.getAttribute('href'));
+      const target = document.querySelector(
+        dot.getAttribute('href')
+      );
 
-      if (target) {
+      if(target){
+
         target.scrollIntoView({
-          behavior: 'smooth',
-          block: 'start'
+          behavior:'smooth',
+          block:'start'
         });
+
       }
+
     });
+
   });
+
 })();
 </script>
 
 <script src="../core/product-bridge.js"></script>
+
 </body>
 </html>
